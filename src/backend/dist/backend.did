@@ -1,0 +1,5361 @@
+type _ImmutableObjectStorageRefillResult = 
+ record {
+   success: opt bool;
+   topped_up_amount: opt nat;
+ };
+type _ImmutableObjectStorageRefillInformation = record {
+                                                  proposed_top_up_amount:
+                                                   opt nat;};
+type _ImmutableObjectStorageCreateCertificateResult = 
+ record {
+   blob_hash: text;
+   method: text;
+ };
+type WorkspaceQueueKind = 
+ variant {
+   emergency;
+   inpatient;
+   labRadiologyReview;
+   telemedicine;
+ };
+type WorkspaceItemStatus = 
+ variant {
+   active;
+   completed;
+   escalated;
+   pending;
+   review;
+ };
+type WhenToSeeDoctor = 
+ record {
+   isUrgent: bool;
+   signEN: text;
+   signSW: text;
+ };
+type WeeklyCalendarEntry = 
+ record {
+   articleId: text;
+   date: int;
+   id: text;
+   platform: text;
+   status: CalendarEntryStatus;
+   topic: text;
+ };
+type Vitals = 
+ record {
+   diastolicMmHg: opt float64;
+   heartRateBpm: opt nat;
+   heightCm: opt float64;
+   systolicMmHg: opt float64;
+   temperatureC: opt float64;
+   weightKg: opt float64;
+ };
+type VerificationStatus = 
+ variant {
+   pending;
+   rejected;
+   suspended;
+   verified;
+ };
+type Value = 
+ variant {
+   "bool": bool;
+   float: float64;
+   "int": int;
+   "nat": nat;
+   "null";
+   "text": text;
+ };
+type ValidationModeResult = 
+ record {
+   clientRegistryOk: bool;
+   facilityRegistryOk: bool;
+   healthWorkerRegistryOk: bool;
+   icd11CodesOk: bool;
+   interventionTariffsOk: bool;
+   testClaimReference: opt text;
+   testMemberId: text;
+   timestamp: Timestamp;
+ };
+type UserRole = 
+ variant {
+   admin;
+   guest;
+   user;
+ };
+type TripReplay = 
+ record {
+   completedAt: Timestamp;
+   fareBreakdown: text;
+   routePoints: vec RoutePoint;
+   startedAt: Timestamp;
+   tripId: text;
+ };
+type TriageStepInput = 
+ record {
+   answer: text;
+   sessionId: TriageSessionId;
+   stepId: nat;
+ };
+type TriageStep = 
+ record {
+   answer: text;
+   stepId: nat;
+ };
+type TriageStartInput = 
+ record {
+   language: Language;
+   patientId: PatientId;
+ };
+type TriageSessionId = nat;
+type TriageSession = 
+ record {
+   completedAt: opt Timestamp;
+   diagnosis: opt PreliminaryDiagnosis;
+   disclaimerAcknowledged: bool;
+   escalated: bool;
+   id: TriageSessionId;
+   language: Language;
+   patientId: PatientId;
+   severity: opt Severity;
+   startedAt: Timestamp;
+   steps: vec TriageStep;
+ };
+type TriageConversation = 
+ record {
+   completedAt: opt Timestamp;
+   language: Language;
+   patientId: PatientId;
+   sessionId: TriageSessionId;
+   startedAt: Timestamp;
+   steps: vec TriageStep;
+ };
+type TransformationOutput = 
+ record {
+   body: blob;
+   headers: vec HttpHeader;
+   status: nat;
+ };
+type TransformationInput = 
+ record {
+   context: blob;
+   response: HttpRequestResult;
+ };
+type TransactionReference = text;
+type TokenizedTriagePayload = 
+ record {
+   age: opt nat;
+   gender: opt text;
+   symptoms: text;
+   vitalSigns: opt text;
+ };
+type Timestamp = nat;
+type TelemedicineClaimResult = 
+ record {
+   claimReference: text;
+   submissionResponse: opt text;
+   submitted: bool;
+ };
+type TelemedicineClaimInput = 
+ record {
+   diagnosisIcd11Codes: vec text;
+   doctorId: DoctorId;
+   hospitalId: opt HospitalId;
+   patientId: PatientId;
+   prescriptionCodes: vec text;
+   procedureCodes: vec text;
+   telemedicineCallId: CallId;
+   totalBillingKES: nat;
+ };
+type TelemedicineCall = 
+ record {
+   diagnosisSummary: opt text;
+   doctorId: DoctorId;
+   endedAt: opt Timestamp;
+   hospitalId: opt HospitalId;
+   id: CallId;
+   modality: CallModality;
+   notes: text;
+   patientId: PatientId;
+   startedAt: Timestamp;
+   telemedicineClaimRef: opt text;
+   triageSessionId: opt TriageSessionId;
+   vitals: opt Vitals;
+ };
+type SystemHealthReport = 
+ record {
+   configChecks: vec ConfigCheckResult;
+   integrationChecks: vec IntegrationCheckResult;
+   issues: vec HealthIssue;
+   methodProbes: vec MethodProbeResult;
+   overallHealthScore: nat;
+   timestamp: Timestamp;
+ };
+type SubscriptionStatusView = 
+ record {
+   daysPastDue: nat;
+   displayStatus: SubscriptionDisplayStatus;
+   subscription: Subscription;
+ };
+type SubscriptionStatusUpdate = 
+ record {
+   currentPeriodEnd: opt Timestamp;
+   status: SubscriptionStatus;
+   subscriptionId: SubscriptionId;
+ };
+type SubscriptionStatus = 
+ variant {
+   active;
+   canceled;
+   incomplete;
+   lapsed;
+   pastDue;
+   trialing;
+ };
+type SubscriptionId = nat;
+type SubscriptionDisplayStatus = 
+ variant {
+   active;
+   canceled;
+   incomplete;
+   lapsed;
+   trialing;
+   unpaid;
+ };
+type SubscriptionCreateInput = 
+ record {
+   channel: PaymentChannel;
+   patientId: PatientId;
+   stripePaymentMethodId: opt text;
+ };
+type Subscription = 
+ record {
+   canceledAt: opt Timestamp;
+   channel: PaymentChannel;
+   createdAt: Timestamp;
+   currentPeriodEnd: Timestamp;
+   currentPeriodStart: Timestamp;
+   daysPastDue: nat;
+   id: SubscriptionId;
+   lastPromptedAt: opt Timestamp;
+   mpesaCheckoutRequestId: opt text;
+   patientId: PatientId;
+   "principal": principal;
+   status: SubscriptionStatus;
+   stripeCustomerId: opt text;
+   stripeSubscriptionId: opt text;
+ };
+type StripeSessionStatus = 
+ variant {
+   completed: record {
+                response: text;
+                userPrincipal: opt text;
+              };
+   failed: record {error: text;};
+ };
+type StripeConfiguration = 
+ record {
+   allowedCountries: vec text;
+   secretKey: text;
+ };
+type StorePhotoInput = 
+ record {
+   embedding: PhotoEmbedding;
+   photo: PhotoMetadata;
+ };
+type StkPushResult = 
+ record {
+   checkoutRequestId: text;
+   errorMessage: opt text;
+   success: bool;
+ };
+type StkPushInput = 
+ record {
+   amount: nat;
+   description: text;
+   phone: text;
+ };
+type StartEpisodeInput = 
+ record {
+   patientId: PatientId;
+   summary: text;
+   triageSessionId: opt TriageSessionId;
+ };
+type StandingOrderStatus = 
+ variant {
+   active;
+   cancelled;
+   declined;
+   fallbackStk;
+   paused;
+ };
+type StandingOrderResult = 
+ record {
+   errorMessage: opt text;
+   fallbackStkTriggered: bool;
+   standingOrder: opt StandingOrder;
+   success: bool;
+ };
+type StandingOrderInput = 
+ record {
+   accountReference: text;
+   amount: nat;
+   phone: text;
+   transactionDesc: text;
+ };
+type StandingOrder = 
+ record {
+   accountReference: text;
+   amount: nat;
+   darajaOrderId: text;
+   lastUpdated: Timestamp;
+   phone: text;
+   startDate: Timestamp;
+   status: StandingOrderStatus;
+   transactionDesc: text;
+ };
+type StaffRole = 
+ variant {
+   accountant;
+   admin;
+   caseHandler;
+   ceo;
+   hr;
+   marketing;
+   sales;
+ };
+type StaffRequestId = nat;
+type StaffRegistrationStatus = 
+ variant {
+   approved;
+   pending;
+   rejected;
+ };
+type StaffRegistrationResult = 
+ variant {
+   err: Error;
+   masterAdminGranted: StaffRequestId;
+   ok: StaffRequestId;
+ };
+type StaffRegistrationRequest = 
+ record {
+   id: StaffRequestId;
+   name: text;
+   nationalId: text;
+   phone: text;
+   "principal": opt principal;
+   reviewedAt: opt Timestamp;
+   reviewedBy: opt principal;
+   staffRole: StaffRole;
+   status: StaffRegistrationStatus;
+   submittedAt: Timestamp;
+ };
+type StaffRegistrationInput = 
+ record {
+   name: text;
+   nationalId: text;
+   phone: text;
+   staffRole: StaffRole;
+ };
+type StaffApprovalAuditEntry = 
+ record {
+   action: StaffApprovalAction;
+   approverName: text;
+   approverPrincipal: text;
+   id: nat;
+   staffRole: StaffRole;
+   targetName: text;
+   targetPhone: text;
+   targetPrincipal: text;
+   timestamp: Timestamp;
+ };
+type StaffApprovalAction = 
+ variant {
+   approve;
+   reject;
+   revoke;
+ };
+type SslValidationResult = 
+ record {
+   effectiveSslMode: text;
+   upgraded: bool;
+   warning: text;
+ };
+type SocialPostStatus = 
+ variant {
+   draft;
+   published;
+   scheduled;
+ };
+type SocialPostInput = 
+ record {
+   content: text;
+   hashtags: vec text;
+   platform: SocialPlatform;
+   scheduledDate: opt int;
+   status: SocialPostStatus;
+   topic: text;
+ };
+type SocialPost = 
+ record {
+   bufferResult: opt text;
+   content: text;
+   createdAt: int;
+   hashtags: vec text;
+   id: nat;
+   platform: SocialPlatform;
+   scheduledDate: opt int;
+   status: SocialPostStatus;
+   topic: text;
+   updatedAt: int;
+ };
+type SocialPlatform = 
+ variant {
+   facebook;
+   linkedin;
+   twitter;
+ };
+type SoapSections = 
+ record {
+   assessment: vec Icd11DiagnosisTag;
+   objective: text;
+   plan:
+    record {
+      ePrescriptions: vec EPrescription;
+      interventionCodes: vec ShaInterventionCodeSelection;
+    };
+   subjective: text;
+ };
+type SoapNoteUpdateInput = record {sections: SoapSections;};
+type SoapNoteStatus = 
+ variant {
+   amended;
+   draft;
+   signed;
+ };
+type SoapNoteInput = 
+ record {
+   callId: opt CallId;
+   caseId: opt CaseId;
+   hospitalId: opt HospitalId;
+   hospitalizationId: opt HospitalizationId;
+   patientId: PatientId;
+   sections: SoapSections;
+ };
+type SoapNote = 
+ record {
+   callId: opt CallId;
+   caseId: opt CaseId;
+   claimSubmissionId: opt nat;
+   createdAt: Timestamp;
+   doctorId: DoctorId;
+   hospitalId: opt HospitalId;
+   hospitalizationId: opt HospitalizationId;
+   id: nat;
+   patientId: PatientId;
+   sections: SoapSections;
+   signatures: vec Signature;
+   status: SoapNoteStatus;
+   updatedAt: Timestamp;
+ };
+type Snapshot_2 = 
+ record {
+   entries: vec Icd11Code;
+   unchanged: bool;
+   version: nat;
+ };
+type Snapshot_1 = 
+ record {
+   entries: vec InterventionCode;
+   unchanged: bool;
+   version: nat;
+ };
+type Snapshot = 
+ record {
+   entries: vec KmhflFacilityEntry;
+   unchanged: bool;
+   version: nat;
+ };
+type SlotStatus = 
+ variant {
+   booked;
+   completed;
+   open;
+ };
+type SignatureRole = 
+ variant {
+   attendingDoctor;
+   billingSupervisor;
+ };
+type Signature = 
+ record {
+   signedAt: Timestamp;
+   signedPayloadHash: text;
+   signerName: text;
+   signerPrincipal: principal;
+   signerRole: SignatureRole;
+ };
+type SignInResult = 
+ record {
+   session: MemberSession;
+   sessionToken: text;
+ };
+type ShoppingItem = 
+ record {
+   currency: text;
+   priceInCents: nat;
+   productDescription: text;
+   productName: text;
+   quantity: nat;
+ };
+type ShaScheme = 
+ variant {
+   ECCIF;
+   ECDF;
+   PHCF;
+   POMF;
+   SHIF;
+ };
+type ShaInterventionCodeSelection = 
+ record {
+   code: text;
+   display: text;
+ };
+type ShaEndpointConfig = 
+ record {
+   benefitPackage: text;
+   claimStatus: text;
+   claimSubmission: text;
+   drugFormulary: text;
+   eligibility: text;
+   facilityProvider: text;
+   preAuth: text;
+ };
+type ShaConfigView = 
+ record {
+   apiKeyMasked: text;
+   authEndpoint: text;
+   baseUrl: text;
+   clientId: text;
+   eligibilityTtlSeconds: nat;
+   endpoints: ShaEndpointConfig;
+   environment: ShaConfigEnvironment;
+   grantType: text;
+   hasSecretKey: bool;
+   oauthScope: text;
+   tokenRefreshInterval: nat;
+ };
+type ShaConfigRecord = 
+ record {
+   baseSettings: ShaBaseSettings;
+   eligibilityTtlSeconds: nat;
+   endpoints: ShaEndpointConfig;
+   environment: ShaConfigEnvironment;
+ };
+type ShaConfigEnvironment = 
+ variant {
+   production;
+   sandbox;
+ };
+type ShaClaimInput = 
+ record {
+   caseId: opt CaseId;
+   claimType: ClaimType;
+   diagnoses: vec ClaimDiagnosis;
+   hospitalId: HospitalId;
+   hospitalizationId: opt nat;
+   patientId: PatientId;
+   procedures: vec ClaimProcedure;
+ };
+type ShaClaim = 
+ record {
+   caseId: opt CaseId;
+   claimReference: ClaimReference;
+   claimType: ClaimType;
+   createdAt: Timestamp;
+   diagnoses: vec ClaimDiagnosis;
+   fhirBundleJson: opt text;
+   gapFundingTrigger: opt GapFundingTrigger;
+   hieClaimId: opt text;
+   hospitalId: HospitalId;
+   hospitalizationId: opt nat;
+   id: nat;
+   patientId: PatientId;
+   procedures: vec ClaimProcedure;
+   scheme: ShaScheme;
+   status: ClaimStatus;
+   statusHistory: vec ClaimStatusHistoryEntry;
+   submissionResponse: opt text;
+   submittedAt: opt Timestamp;
+   submittedBy: opt text;
+   totalClaimedKES: nat;
+   updatedAt: Timestamp;
+ };
+type ShaBaseSettings = 
+ record {
+   apiKey: text;
+   authEndpoint: text;
+   baseUrl: text;
+   clientId: text;
+   grantType: text;
+   oauthScope: text;
+   secretKey: text;
+   tokenRefreshInterval: nat;
+ };
+type SeverityTier = 
+ variant {
+   amber;
+   green;
+   red;
+ };
+type Severity = 
+ variant {
+   low;
+   moderate;
+   severe;
+ };
+type SettlementTransactionId = nat;
+type SettlementTransaction = 
+ record {
+   actorPrincipal: principal;
+   amountKES: nat;
+   careEventRef: opt text;
+   domainRef: opt text;
+   fromAccount: SettlementAccount;
+   id: SettlementTransactionId;
+   operationType: OperationType;
+   outcome: SettlementOutcome;
+   reference: TransactionReference;
+   timestamp: Timestamp;
+   toAccount: SettlementAccount;
+ };
+type SettlementReadinessChecklist = 
+ record {
+   icrc2Accounts: bool;
+   icrc2Flows: bool;
+   identityOnChain: bool;
+   noWeb2KeyBroker: bool;
+   poolAuditable: bool;
+   singleInterface: bool;
+ };
+type SettlementOutcome = 
+ variant {
+   failed;
+   pending;
+   success;
+ };
+type SettlementAssetType = 
+ variant {
+   placeholder;
+   stablecoin;
+ };
+type SettlementAssetStatus = 
+ record {
+   assetType: SettlementAssetType;
+   icrc2Enabled: bool;
+   ledgerCanisterId: opt text;
+   ready: bool;
+ };
+type SettlementAccount = 
+ record {
+   owner: principal;
+   subaccount: opt blob;
+ };
+type SetDataVaultConfigRequest = 
+ record {
+   apiEndpointUrl: text;
+   awsRegion: text;
+   backupRegion: opt AwsRegion;
+   clientApiKey: text;
+   dataResidency: opt DataResidencyRegime;
+   databaseHost: text;
+   dbName: text;
+   engine: DataVaultEngine;
+   engineVersion: text;
+   environment: DataVaultEnvironment;
+   sessionTokenExpiry: SessionTokenExpiry;
+ };
+type SetAiConfigRequest = 
+ record {
+   apiKey: text;
+   model: text;
+   provider: AiProvider;
+ };
+type SessionTokenExpiry = 
+ variant {
+   eightHours;
+   fifteenMinutes;
+   fourHours;
+   oneHour;
+   thirtyMinutes;
+   twentyFourHours;
+ };
+type SessionRecoveryRequest = 
+ record {
+   createdAt: Timestamp;
+   expiresAt: Timestamp;
+   id: text;
+   principalOrEmail: text;
+   token: text;
+   used: bool;
+ };
+type SessionRecord__1 = 
+ record {
+   credentialKind: CredentialKind;
+   expiresAt: Timestamp;
+   issuedAt: Timestamp;
+   lastActivityAt: Timestamp;
+   name: text;
+   nationalId: text;
+   patientId: PatientId;
+   phone: text;
+   "principal": principal;
+   role: CredentialKind;
+   token: text;
+ };
+type SessionRecord = 
+ record {
+   createdAt: Timestamp;
+   deviceLabel: text;
+   ipAddress: text;
+   lastActiveAt: Timestamp;
+   "principal": principal;
+   tokenId: text;
+ };
+type SessionEventType = 
+ variant {
+   login;
+   logout;
+   refresh;
+   revoke;
+ };
+type SessionActivityEvent = 
+ record {
+   at: Timestamp;
+   deviceLabel: text;
+   eventId: text;
+   eventType: SessionEventType;
+   "principal": principal;
+ };
+type SalesTarget = 
+ record {
+   employeeId: EmployeeId;
+   id: nat;
+   period: text;
+   quotaKES: nat;
+   realizedKES: nat;
+ };
+type SalesClient = 
+ record {
+   contact: text;
+   createdAt: Timestamp;
+   id: nat;
+   name: text;
+   onboardedBy: EmployeeId;
+   region: text;
+   status: variant {
+             churned;
+             onboarded;
+             prospective;
+           };
+ };
+type SHAInsurance = 
+ record {
+   coverLimitKES: nat;
+   memberNumber: text;
+   verified: bool;
+ };
+type RoutePoint = 
+ record {
+   lat: float64;
+   lng: float64;
+   timestamp: Timestamp;
+ };
+type RiderRegistrationInput = 
+ record {
+   name: text;
+   phone: text;
+   vehiclePlate: opt text;
+   vehicleType: opt text;
+ };
+type RiderId = nat;
+type Rider = 
+ record {
+   id: RiderId;
+   isAvailable: bool;
+   name: text;
+   phone: text;
+   "principal": principal;
+   registeredAt: Timestamp;
+   vehiclePlate: opt text;
+   vehicleType: opt text;
+ };
+type RevokeAdminResult = 
+ variant {
+   cannotRevokeSelf;
+   notAnAdmin;
+   notFound;
+   notSuperAdmin;
+   success;
+ };
+type RetryConfig = 
+ record {
+   baseDelayMs: nat;
+   jitterFactor: float64;
+   maxDelayMs: nat;
+   maxRetries: nat;
+ };
+type Result__9_1 = 
+ variant {
+   err: Error;
+   ok: vec Dependent;
+ };
+type Result__9 = 
+ variant {
+   err: Error;
+   ok: Patient;
+ };
+type Result__8_8 = 
+ variant {
+   err: Error;
+   ok: DarajaTransaction;
+ };
+type Result__8_7 = 
+ variant {
+   err: Error;
+   ok: StkPushResult;
+ };
+type Result__8_6 = 
+ variant {
+   err: Error;
+   ok: BufferPushResult;
+ };
+type Result__8_5 = 
+ variant {
+   err: Error;
+   ok: BufferCredentials;
+ };
+type Result__8_4 = 
+ variant {
+   err: Error;
+   ok: DarajaCredentials;
+ };
+type Result__8_3 = 
+ variant {
+   err: Error;
+   ok;
+ };
+type Result__8_2 = 
+ variant {
+   err: Error;
+   ok: MarketingArticle;
+ };
+type Result__8_1 = 
+ variant {
+   err: Error;
+   ok: CalendarEntry;
+ };
+type Result__8 = 
+ variant {
+   err: Error;
+   ok: SocialPost;
+ };
+type Result__7_1 = 
+ variant {
+   err: Error;
+   ok: Hospital;
+ };
+type Result__7 = 
+ variant {
+   err: Error;
+   ok: Hospitalization;
+ };
+type Result__6 = 
+ variant {
+   err: Error;
+   ok: Referral;
+ };
+type Result__5_2 = 
+ variant {
+   err: Error;
+   ok: ClaimBundlePreview;
+ };
+type Result__5_1 = 
+ variant {
+   err: Error;
+   ok: ClaimSubmissionResult;
+ };
+type Result__5 = 
+ variant {
+   err: Error;
+   ok: SoapNote;
+ };
+type Result__4 = 
+ variant {
+   err: Error;
+   ok: Subscription;
+ };
+type Result__3_3 = 
+ variant {
+   err: Error;
+   ok: DeliveryRequest;
+ };
+type Result__3_1 = 
+ variant {
+   err: Error;
+   ok: Rider;
+ };
+type Result__35_1 = 
+ variant {
+   err: Error;
+   ok: Contribution;
+ };
+type Result__35 = 
+ variant {
+   err: Error;
+   ok: CrowdfundingCampaign;
+ };
+type Result__34 = 
+ record {
+   hasMore: bool;
+   rows: vec vec Cell;
+ };
+type Result__33 = 
+ variant {
+   err: Error;
+   ok: FastTrackAdmissionResult;
+ };
+type Result__31_2 = 
+ variant {
+   err: Error;
+   ok: PatientId;
+ };
+type Result__31_1 = 
+ variant {
+   err: Error;
+   ok: nat;
+ };
+type Result__31 = 
+ variant {
+   err: Error;
+   ok: StaffRegistrationRequest;
+ };
+type Result__30_1 = 
+ variant {
+   err: Error;
+   ok: AvailabilitySlot;
+ };
+type Result__30 = 
+ variant {
+   err: Error;
+   ok: AppointmentRequest;
+ };
+type Result__3 = 
+ variant {
+   err: Error;
+   ok: DeliveryHandover;
+ };
+type Result__2_6 = 
+ variant {
+   err: Error;
+   ok: Prescription;
+ };
+type Result__2_5 = 
+ variant {
+   err: Error;
+   ok:
+    record {
+      call: TelemedicineCall;
+      claimResult: opt TelemedicineClaimResult;
+    };
+ };
+type Result__2_3 = 
+ variant {
+   err: Error;
+   ok: EscalationRequest;
+ };
+type Result__2_2 = 
+ variant {
+   err: Error;
+   ok: TelemedicineCall;
+ };
+type Result__2_1 = 
+ variant {
+   err: Error;
+   ok: Doctor;
+ };
+type Result__29_3 = 
+ variant {
+   err: Error;
+   ok: DhiDispenseVerification;
+ };
+type Result__29_2 = 
+ variant {
+   err: Error;
+   ok: DhiFhirBundlePreview;
+ };
+type Result__29_1 = 
+ variant {
+   err: Error;
+   ok: PreAuthRequest;
+ };
+type Result__29 = 
+ variant {
+   err: Error;
+   ok: ClaimReference;
+ };
+type Result__28_1 = 
+ variant {
+   err: Error;
+   ok: DataSubjectAccessRequest;
+ };
+type Result__28 = 
+ variant {
+   err: Error;
+   ok: ConsentRecord;
+ };
+type Result__27 = 
+ variant {
+   err: Error;
+   ok: AdherenceSchedule;
+ };
+type Result__25 = 
+ variant {
+   err: Error;
+   ok: AiConfigStatus;
+ };
+type Result__24_1 = 
+ variant {
+   err: Error;
+   ok: EvacuationBill;
+ };
+type Result__24 = 
+ variant {
+   err: Error;
+   ok: RateCard;
+ };
+type Result__23_1 = 
+ variant {
+   err: Error;
+   ok: record {
+         plaintextKey: text;
+         view: DataVaultConfigView;
+       };
+ };
+type Result__23 = 
+ variant {
+   err: Error;
+   ok: DataVaultConfigView;
+ };
+type Result__22 = 
+ variant {
+   err: Error;
+   ok: DhaSettings;
+ };
+type Result__21_3 = 
+ variant {
+   err: Error;
+   ok: vec SessionRecord;
+ };
+type Result__21_2 = 
+ variant {
+   err: Error;
+   ok: SessionActivityEvent;
+ };
+type Result__21_1 = 
+ variant {
+   err: Error;
+   ok: text;
+ };
+type Result__20_4 = 
+ variant {
+   err: HieError;
+   ok: InterventionCode;
+ };
+type Result__20_3 = 
+ variant {
+   err: HieError;
+   ok: ClientRegistryResult;
+ };
+type Result__20_2 = 
+ variant {
+   err: HieError;
+   ok: FacilityRegistryResult;
+ };
+type Result__20_1 = 
+ variant {
+   err: HieError;
+   ok: HealthWorkerRegistryResult;
+ };
+type Result__20 = 
+ variant {
+   err: HieError;
+   ok: HieCredentials;
+ };
+type Result__2 = 
+ variant {
+   err: Error;
+   ok: DoctorHospitalAttachment;
+ };
+type Result__1_4 = 
+ variant {
+   err: Error;
+   ok: EligibilityResult;
+ };
+type Result__1_3 = 
+ variant {
+   err: Error;
+   ok: TelemedicineClaimResult;
+ };
+type Result__1_2 = 
+ variant {
+   err: Error;
+   ok: GapFundingTrigger;
+ };
+type Result__1_1 = 
+ variant {
+   err: Error;
+   ok: ShaClaim;
+ };
+type Result__19_9 = 
+ variant {
+   err: Error;
+   ok: Benefit;
+ };
+type Result__19_8 = 
+ variant {
+   err: Error;
+   ok: LedgerEntry;
+ };
+type Result__19_7 = 
+ variant {
+   err: Error;
+   ok: KRATaxFiling;
+ };
+type Result__19_6 = 
+ variant {
+   err: Error;
+   ok: MarketingCampaign;
+ };
+type Result__19_5 = 
+ variant {
+   err: Error;
+   ok: PayrollRecord;
+ };
+type Result__19_4 = 
+ variant {
+   err: Error;
+   ok: PerformanceReview;
+ };
+type Result__19_3 = 
+ variant {
+   err: Error;
+   ok: Employee;
+ };
+type Result__19_2 = 
+ variant {
+   err: Error;
+   ok: SalesClient;
+ };
+type Result__19_1 = 
+ variant {
+   err: Error;
+   ok: Budget;
+ };
+type Result__19 = 
+ variant {
+   err: Error;
+   ok: SalesTarget;
+ };
+type Result__18_4 = 
+ variant {
+   err: Error;
+   ok: record {
+         doctorSigned: bool;
+         fullySigned: bool;
+         supervisorSigned: bool;
+       };
+ };
+type Result__18_3 = 
+ variant {
+   err: Error;
+   ok: vec RepairHistoryEntry;
+ };
+type Result__18_2 = 
+ variant {
+   err: Error;
+   ok: SystemHealthReport;
+ };
+type Result__18 = 
+ variant {
+   err: Error;
+   ok: vec Signature;
+ };
+type Result__17_3 = 
+ variant {
+   err: Error__1;
+   ok;
+ };
+type Result__17_2 = 
+ variant {
+   err: text;
+   ok: Prescription;
+ };
+type Result__17_1 = 
+ variant {
+   err: text;
+   ok: EpisodeTimeline;
+ };
+type Result__17 = 
+ variant {
+   err: text;
+   ok: Case;
+ };
+type Result__16 = 
+ variant {
+   err: Error;
+   ok: DoctorReview;
+ };
+type Result__15_2 = 
+ variant {
+   err: Error;
+   ok: DiagnosisResult;
+ };
+type Result__15_1 = 
+ variant {
+   err: Error;
+   ok: TriageConversation;
+ };
+type Result__15 = 
+ variant {
+   err: Error;
+   ok: TriageSession;
+ };
+type Result__14_1 = 
+ variant {
+   err: Error;
+   ok: AllowanceRecord;
+ };
+type Result__14 = 
+ variant {
+   err: Error;
+   ok: SettlementTransaction;
+ };
+type Result__13_3 = 
+ variant {
+   err: Error;
+   ok: PreAdmissionNotification;
+ };
+type Result__13_2 = 
+ variant {
+   err: Error;
+   ok: AmbulanceDispatch;
+ };
+type Result__13_1 = 
+ variant {
+   err: Error;
+   ok: Ambulance;
+ };
+type Result__13 = 
+ variant {
+   err: Error;
+   ok: BedAvailability;
+ };
+type Result__12_1 = 
+ variant {
+   err: Error;
+   ok: CaseEvent;
+ };
+type Result__12 = 
+ variant {
+   err: Error;
+   ok: Case;
+ };
+type Result__11 = 
+ variant {
+   err: Error;
+   ok: DepositRequest;
+ };
+type Result__10_2 = 
+ variant {
+   err: Error;
+   ok: FacilityRegistryLookup;
+ };
+type Result__10_1 = 
+ variant {
+   err: Error;
+   ok: HandshakeResult;
+ };
+type Result__10 = 
+ variant {
+   err: Error;
+   ok: FacilityOnboarding;
+ };
+type Result__1 = 
+ variant {
+   err: Error;
+   ok: CachedEligibility;
+ };
+type Result_1 = 
+ variant {
+   err: Error;
+   ok: PharmacyAllocation;
+ };
+type Result = 
+ variant {
+   err: Error;
+   ok: Pharmacy;
+ };
+type ResetToken = 
+ record {
+   consumed: bool;
+   expiresAt: Timestamp;
+   issuedAt: Timestamp;
+   patientId: PatientId;
+   phone: text;
+   token: text;
+ };
+type RepairHistoryEntry = 
+ record {
+   actorPrincipal: text;
+   detail: opt text;
+   id: nat;
+   outcome: AuditOutcome;
+   timestamp: Timestamp;
+ };
+type RegionalDirectory = 
+ record {
+   description: BilingualText;
+   displayName: BilingualText;
+   geoPoint: GeoPoint;
+   slug: text;
+ };
+type RefillPromptResult = 
+ record {
+   error: opt text;
+   ok: bool;
+   refillPromptId: opt RefillPromptId;
+ };
+type RefillPromptId = nat;
+type ReferralStatus = 
+ variant {
+   accepted;
+   completed;
+   declined;
+   pending;
+ };
+type ReferralPriority = 
+ variant {
+   emergency;
+   routine;
+   urgent;
+ };
+type ReferralInput = 
+ record {
+   fromDoctorId: DoctorId;
+   patientId: PatientId;
+   priority: ReferralPriority;
+   reason: text;
+   toDoctorId: DoctorId;
+ };
+type Referral = 
+ record {
+   createdAt: Timestamp;
+   fromDoctorId: DoctorId;
+   id: text;
+   patientId: PatientId;
+   priority: ReferralPriority;
+   reason: text;
+   status: ReferralStatus;
+   toDoctorId: DoctorId;
+   updatedAt: Timestamp;
+ };
+type RedFlag = 
+ record {
+   matchedKeywords: vec text;
+   standard: text;
+   symptom: text;
+ };
+type ReceiptNotification = 
+ record {
+   amount: nat;
+   checkoutRequestId: text;
+   id: nat;
+   mpesaCode: text;
+   phone: text;
+   read: bool;
+   receiptDate: Timestamp;
+   source: variant {
+             confirmation;
+             ratiba;
+             stkCallback;
+           };
+ };
+type RatibaEventType = 
+ variant {
+   cancellation;
+   creationFailure;
+   creationSuccess;
+   renewalFailure;
+   renewalSuccess;
+   unknown;
+ };
+type RateCardSurcharges = 
+ record {
+   emergencySurchargeKES: opt nat;
+   nightSurchargeKES: opt nat;
+   waitingSurchargeKES: opt nat;
+ };
+type RateCardInput = 
+ record {
+   ambulanceId: AmbulanceId;
+   baseFareKES: nat;
+   perKilometerKES: nat;
+   surcharges: RateCardSurcharges;
+ };
+type RateCard = 
+ record {
+   ambulanceId: AmbulanceId;
+   baseFareKES: nat;
+   perKilometerKES: nat;
+   surcharges: RateCardSurcharges;
+   updatedAt: Timestamp;
+ };
+type RankedCandidate = 
+ record {
+   doctor: Doctor;
+   matchRationale: text;
+   rank: nat;
+ };
+type ProviderType = 
+ variant {
+   ambulance;
+   doctor;
+   hospital;
+   pharmacy;
+ };
+type ProviderRegistrationInput = 
+ record {
+   bedInventory: opt nat;
+   branchName: opt text;
+   branches: vec BranchEntry;
+   gpsPin: opt GeoPoint;
+   hospitalId: opt HospitalId;
+   name: text;
+   phone: opt text;
+   providerType: ProviderType;
+   regNumber: text;
+   region: text;
+   shaFid: opt text;
+   shaPharmacyId: opt text;
+   shaPuid: opt text;
+   specialization: opt text;
+   vehicleCount: opt nat;
+   vehicleType: opt text;
+ };
+type ProfileCompletionInput = 
+ record {
+   dependents: vec Dependent;
+   nationalId: opt text;
+   passportNumber: opt text;
+   sha: opt SHAInsurance;
+ };
+type ProcedureInput = 
+ record {
+   costKES: nat;
+   description: text;
+   hospitalizationId: HospitalizationId;
+ };
+type Procedure = 
+ record {
+   costKES: nat;
+   description: text;
+   id: nat;
+   performedAt: Timestamp;
+ };
+type ProbeOutcome = 
+ variant {
+   fail;
+   missing;
+   pass;
+ };
+type PrescriptionId = nat;
+type Prescription = 
+ record {
+   callId: CallId;
+   createdAt: Timestamp;
+   doctorId: DoctorId;
+   dosage: text;
+   id: PrescriptionId;
+   instructions: text;
+   medication: text;
+   patientId: PatientId;
+   shaInterventionCode: opt text;
+ };
+type PreliminaryDiagnosis = 
+ record {
+   aiError: opt text;
+   conditions: vec DiagnosisCondition;
+   disclaimer: text;
+   generatedAt: Timestamp;
+   homeRemedies: vec HomeRemedy;
+   patientId: PatientId;
+   possibleCauses: vec PossibleCause;
+   recommendation: text;
+   redFlags: vec RedFlag;
+   sessionId: TriageSessionId;
+   severity: SeverityTier;
+   whenToSeeDoctor: vec WhenToSeeDoctor;
+ };
+type PreauthInput = 
+ record {
+   caseId: opt CaseId;
+   diagnoses: vec ClaimDiagnosis;
+   estimatedCostKES: nat;
+   hospitalId: HospitalId;
+   patientId: PatientId;
+   procedures: vec ClaimProcedure;
+ };
+type PreAuthStatus = 
+ variant {
+   approved;
+   denied;
+   pending;
+ };
+type PreAuthRequest = 
+ record {
+   clinicalJustification: text;
+   clinicianId: text;
+   decidedAt: Timestamp;
+   decisionReason: text;
+   estimatedCost: nat;
+   id: text;
+   patientId: PatientId;
+   procedureCode: text;
+   procedureType: PreAuthProcedureType;
+   status: PreAuthStatus;
+   submittedAt: Timestamp;
+ };
+type PreAuthProcedureType = 
+ variant {
+   admission;
+   investigation;
+   surgery;
+ };
+type PreAuthInput = 
+ record {
+   clinicalJustification: text;
+   clinicianId: text;
+   estimatedCost: nat;
+   patientId: PatientId;
+   procedureCode: text;
+   procedureType: PreAuthProcedureType;
+ };
+type PreAdmissionNotification = 
+ record {
+   ambulanceId: AmbulanceId;
+   etaMinutes: opt nat;
+   hospitalId: HospitalId;
+   id: nat;
+   patientId: PatientId;
+   specializedCare: text;
+   timestamp: Timestamp;
+   treatmentNeeds: text;
+   vitals: Vitals;
+ };
+type PostCareCheckInResult = 
+ record {
+   checkInId: opt PostCareCheckInId;
+   error: opt text;
+   ok: bool;
+ };
+type PostCareCheckInId = nat;
+type PossibleCause = 
+ record {
+   clusterLabel: text;
+   confidenceRank: nat;
+   rationaleEN: text;
+   rationaleSW: text;
+ };
+type PoolReserveSummary = 
+ record {
+   currentBalanceKES: nat;
+   lastUpdated: Timestamp;
+   totalContributedKES: nat;
+   totalPaidOutKES: nat;
+   totalToppedUpKES: nat;
+ };
+type PhotoMetadata = 
+ record {
+   "blob": blob;
+   capturedAt: Timestamp;
+   contentType: text;
+   filename: text;
+ };
+type PhotoEmbedding = 
+ record {
+   generatedAt: Timestamp;
+   vector: vec float64;
+ };
+type PharmacyRegistrationInput = 
+ record {
+   gps: opt GeoPoint;
+   lateNight: opt bool;
+   name: text;
+   open24Hours: opt bool;
+   phone: text;
+   region: text;
+   registrationNumber: text;
+   shaPharmacyId: opt text;
+ };
+type PharmacyMatch = 
+ record {
+   distanceMeters: nat;
+   name: text;
+   pharmacyId: PharmacyId;
+   region: text;
+ };
+type PharmacyId = nat;
+type PharmacyDispense = 
+ record {
+   billedKES: nat;
+   claimRef: opt text;
+   dispensedAt: Timestamp;
+   id: nat;
+   medicationName: text;
+   patientId: PatientId;
+   pharmacyId: PharmacyId;
+   prescriptionRef: opt PrescriptionId;
+   quantity: nat;
+   servicedPeriodEnd: Timestamp;
+   servicedPeriodStart: Timestamp;
+   shaInterventionCode: text;
+ };
+type PharmacyBillingResult = 
+ record {
+   claimRef: opt text;
+   error: opt text;
+   ok: bool;
+ };
+type PharmacyBillingInput = 
+ record {
+   medicationName: text;
+   patientId: PatientId;
+   pharmacyId: PharmacyId;
+   prescriptionRef: opt PrescriptionId;
+   quantity: nat;
+   servicedPeriodEnd: Timestamp;
+   servicedPeriodStart: Timestamp;
+   shaInterventionCode: text;
+ };
+type PharmacyAllocation = 
+ record {
+   allocatedAt: Timestamp;
+   distanceMeters: nat;
+   fulfilled: bool;
+   id: nat;
+   patientId: PatientId;
+   pharmacyId: PharmacyId;
+   prescriptionId: PrescriptionId;
+ };
+type Pharmacy = 
+ record {
+   createdAt: Timestamp;
+   gps: opt GeoPoint;
+   id: PharmacyId;
+   lateNight: bool;
+   name: text;
+   open24Hours: bool;
+   phone: text;
+   region: text;
+   registrationNumber: text;
+   shaPharmacyId: opt text;
+   verificationStatus: VerificationStatus;
+ };
+type PerformanceReview = 
+ record {
+   comments: text;
+   employeeId: EmployeeId;
+   id: nat;
+   period: text;
+   rating: nat;
+   reviewedAt: Timestamp;
+ };
+type PayrollRecord = 
+ record {
+   deductionsKES: nat;
+   employeeId: EmployeeId;
+   grossKES: nat;
+   id: nat;
+   netKES: nat;
+   paidAt: opt Timestamp;
+   period: text;
+ };
+type PaymentStatus = 
+ variant {
+   paid;
+   partial;
+   pending;
+ };
+type PaymentInput = 
+ record {
+   amountKES: nat;
+   evacuationCode: EvacuationCode;
+ };
+type PaymentChannel = 
+ variant {
+   airtelMoney;
+   flutterwave;
+   ipay;
+   kenyaCoin;
+   mpesaRatiba;
+   pesapal;
+   stripe;
+   tkash;
+ };
+type PatientUpdateInput = 
+ record {
+   name: opt text;
+   nationalId: opt text;
+   passportNumber: opt text;
+   sha: opt SHAInsurance;
+ };
+type PatientSignupInput = 
+ record {
+   name: text;
+   otpCode: text;
+   phone: text;
+ };
+type PatientId = nat;
+type Patient = 
+ record {
+   createdAt: Timestamp;
+   dependents: vec Dependent;
+   id: PatientId;
+   name: text;
+   nationalId: opt text;
+   onboardingPhase: OnboardingPhase;
+   passportNumber: opt text;
+   phone: text;
+   photoEmbeddings: vec PhotoEmbedding;
+   photoMetadata: opt PhotoMetadata;
+   "principal": principal;
+   sha: opt SHAInsurance;
+   updatedAt: Timestamp;
+ };
+type OperatorContext = 
+ record {
+   facilityMflCode: text;
+   practitionerId: text;
+ };
+type OperationType = 
+ variant {
+   allowanceGrant;
+   allowanceRevoke;
+   deposit;
+   payOut;
+   pull;
+   topUp;
+ };
+type OnboardingPhase = 
+ variant {
+   complete;
+   phase1;
+   phase2;
+ };
+type OnboardedBy = principal;
+type NotificationStatus = 
+ variant {
+   failed;
+   queued;
+   sent;
+ };
+type NotificationLog = 
+ record {
+   body: text;
+   channel: NotificationChannel;
+   id: text;
+   recipientPrincipal: principal;
+   relatedEntityId: text;
+   relatedEntityType: text;
+   sentAt: Timestamp;
+   status: NotificationStatus;
+   subject: text;
+ };
+type NotificationChannel = 
+ variant {
+   email;
+   sms;
+ };
+type NoteCategory = 
+ variant {
+   bug;
+   enhancement;
+   flowCorrection;
+   integration;
+ };
+type MethodProbeResult = 
+ record {
+   methodName: text;
+   outcome: ProbeOutcome;
+   responseNote: opt text;
+ };
+type MessageId = nat;
+type MemberSession = 
+ record {
+   name: text;
+   nationalId: text;
+   patientId: PatientId;
+   phone: text;
+   "principal": principal;
+   role: CredentialKind;
+ };
+type MemberRegistrationInput = 
+ record {
+   name: text;
+   nationalId: text;
+   password: opt text;
+   phone: text;
+ };
+type MemberCredential = 
+ record {
+   createdAt: Timestamp;
+   credentialKind: CredentialKind;
+   nationalId: text;
+   passwordHash: text;
+   patientId: PatientId;
+   phone: text;
+   updatedAt: Timestamp;
+ };
+type MasterRoleSelection = 
+ record {
+   activeRole: MasterRole;
+   "principal": principal;
+   selectedAt: Timestamp;
+ };
+type MasterRole = 
+ variant {
+   admin;
+   customerService;
+   driver;
+   member;
+ };
+type MasterRecognition = 
+ variant {
+   master: record {
+             activeRole: MasterRole;
+             linkedPrincipal: opt principal;
+           };
+   regular;
+ };
+type MarketingCampaign = 
+ record {
+   budgetKES: nat;
+   channel: text;
+   endDate: opt Timestamp;
+   id: nat;
+   name: text;
+   realizedKES: nat;
+   startDate: Timestamp;
+   targetKES: nat;
+ };
+type MarketingArticleInput = 
+ record {
+   authorId: opt text;
+   autoPublishEnabled: bool;
+   body: BilingualText;
+   category: ArticleCategory;
+   faqItems: vec FaqItem;
+   isPublished: bool;
+   relatedSlugs: vec text;
+   slug: text;
+   summary: BilingualText;
+   title: BilingualText;
+ };
+type MarketingArticle = 
+ record {
+   authorId: opt text;
+   autoPublishEnabled: bool;
+   body: BilingualText;
+   category: ArticleCategory;
+   createdAt: int;
+   faqItems: vec FaqItem;
+   id: nat;
+   isPublished: bool;
+   relatedSlugs: vec text;
+   slug: text;
+   summary: BilingualText;
+   title: BilingualText;
+   updatedAt: int;
+ };
+type LedgerEntry = 
+ record {
+   account: text;
+   creditKES: nat;
+   debitKES: nat;
+   description: text;
+   id: nat;
+   timestamp: Timestamp;
+ };
+type Language = 
+ variant {
+   english;
+   swahili;
+ };
+type KmhflFacilityEntry = 
+ record {
+   facilityLevel: text;
+   facilityName: text;
+   fid: text;
+   kephLevel: text;
+   region: text;
+ };
+type KRATaxFiling = 
+ record {
+   amountKES: nat;
+   filedAt: Timestamp;
+   filingType: text;
+   id: nat;
+   period: text;
+   status: variant {
+             draft;
+             filed;
+             paid;
+           };
+ };
+type InterventionCodeInput = 
+ record {
+   category: text;
+   localServiceName: text;
+   preauthRequired: bool;
+   shaCode: text;
+   shaDescription: text;
+   tariffKES: nat;
+ };
+type InterventionCode = 
+ record {
+   category: text;
+   id: nat;
+   localServiceName: text;
+   preauthRequired: bool;
+   shaCode: text;
+   shaDescription: text;
+   tariffKES: nat;
+ };
+type IntegrationEndpointsView = 
+ record {
+   adapterMode: AdapterMode;
+   connectorPreset: opt ConnectorPreset;
+   hmisApiBaseUrl: text;
+   hmisApiKeyMasked: text;
+   hmisApiKeyPresent: bool;
+   webhookUrl: text;
+ };
+type IntegrationEndpointsInput = 
+ record {
+   adapterMode: AdapterMode;
+   connectorPreset: opt ConnectorPreset;
+   hmisApiBaseUrl: text;
+   hmisApiKey: text;
+   webhookUrl: text;
+ };
+type IntegrationCheckResult = 
+ record {
+   authStatePersistent: bool;
+   detail: opt text;
+   integrationName: text;
+   keysPresent: bool;
+ };
+type IncomingAlert = 
+ record {
+   acceptDeadline: Timestamp;
+   broadcastedAt: Timestamp;
+   caseSeverity: CaseSeverity;
+   dispatchId: nat;
+   distanceMeters: nat;
+   etaMinutes: nat;
+   patientId: PatientId;
+   pickupLocation: GeoPoint;
+   trackingCode: text;
+ };
+type InboxRow = 
+ record {
+   conversationId: ConversationId;
+   lastCategory: ChatCategory;
+   lastMessageAt: Timestamp;
+   lastMessageBody: text;
+   unreadByCustomer: nat;
+   unreadByStaff: nat;
+   userName: text;
+   userPrincipal: principal;
+ };
+type ImportRowError = 
+ record {
+   message: text;
+   rowData: text;
+   rowIndex: nat;
+ };
+type ImportResult = 
+ record {
+   errors: vec ImportRowError;
+   failed: nat;
+   succeeded: nat;
+   totalRows: nat;
+ };
+type Icd11SearchResult = 
+ record {
+   queryText: text;
+   results: vec Icd11Code;
+   total: nat;
+ };
+type Icd11DiagnosisTag = 
+ record {
+   code: text;
+   display: text;
+ };
+type Icd11Code = 
+ record {
+   block: opt text;
+   category: opt text;
+   chapter: opt text;
+   code: text;
+   display: text;
+   isSelectable: bool;
+ };
+type HttpRequestResult = 
+ record {
+   body: blob;
+   headers: vec HttpHeader;
+   status: nat;
+ };
+type HttpHeader = 
+ record {
+   name: text;
+   value: text;
+ };
+type HospitalizationStatus = 
+ variant {
+   admitted;
+   discharged;
+   inTreatment;
+   transferred;
+ };
+type HospitalizationId = nat;
+type Hospitalization = 
+ record {
+   admittedAt: Timestamp;
+   caseId: opt CaseId;
+   dischargedAt: opt Timestamp;
+   hospitalId: HospitalId;
+   id: HospitalizationId;
+   lineItems: vec BillingLineItem;
+   patientId: PatientId;
+   patientOwesKES: nat;
+   privateInsuranceApprovedKES: nat;
+   procedures: vec Procedure;
+   shaCoveredKES: nat;
+   status: HospitalizationStatus;
+   totalBilledKES: nat;
+ };
+type HospitalSHABillingSummary = 
+ record {
+   doctors: vec DoctorSHABilling;
+   hospitalId: HospitalId;
+   hospitalName: text;
+   totalBillableToSHAKES: nat;
+   totalCasesTreated: nat;
+   totalShaCoveredKES: nat;
+ };
+type HospitalMatch = 
+ record {
+   distanceMeters: nat;
+   hospitalId: HospitalId;
+   name: text;
+   region: text;
+ };
+type HospitalId = nat;
+type HospitalDoctorRow = 
+ record {
+   casesHandled: nat;
+   currentCallCount: nat;
+   doctor: Doctor;
+   isOnline: bool;
+ };
+type Hospital = 
+ record {
+   branches: vec BranchEntry;
+   createdAt: Timestamp;
+   gps: opt GeoPoint;
+   id: HospitalId;
+   name: text;
+   region: text;
+   registrationNumber: text;
+   shaFid: opt text;
+   verificationStatus: VerificationStatus;
+ };
+type HomeRemedy = 
+ record {
+   stepEN: text;
+   stepSW: text;
+ };
+type HieHealthStatus = 
+ record {
+   environment: HieEnvironment;
+   isReachable: bool;
+   lastClaimSubmissionAt: opt Timestamp;
+   lastClaimSubmissionOutcome: opt text;
+   lastSuccessfulRegistryCall: opt Timestamp;
+   lastTokenRefresh: opt Timestamp;
+ };
+type HieError = 
+ variant {
+   forbidden: record {
+                httpStatus: nat16;
+                reason: text;
+              };
+   httpError: record {
+                httpStatus: nat16;
+                reason: text;
+              };
+   internalError: text;
+   invalidInput: text;
+   notConfigured: text;
+   notFound: record {
+               httpStatus: nat16;
+               reason: text;
+             };
+   outcallFailed: text;
+   parseError: record {
+                 httpStatus: nat16;
+                 reason: text;
+               };
+   unauthorized: record {
+                   httpStatus: nat16;
+                   reason: text;
+                 };
+ };
+type HieEnvironment = 
+ variant {
+   production;
+   sandbox;
+   uat;
+ };
+type HieCredentials = 
+ record {
+   accessToken: opt text;
+   apiBaseUrl: text;
+   clientId: text;
+   clientSecret: text;
+   environment: HieEnvironment;
+   lastRefreshAt: opt Timestamp;
+   tokenExpiresAt: opt Timestamp;
+   tokenUrl: text;
+ };
+type HelpResult = 
+ variant {
+   err: text;
+   ok: text;
+ };
+type HealthcareRole = 
+ variant {
+   accountant;
+   case_handler;
+   ceo;
+   doctor;
+   hr;
+   marketing;
+   patient;
+   sales;
+ };
+type HealthWorkerRegistryResult = 
+ record {
+   facilityFid: opt text;
+   practitionerName: text;
+   puid: text;
+   registrationNumber: text;
+   specialization: opt text;
+   verifiedAt: Timestamp;
+ };
+type HealthSeverity = 
+ variant {
+   critical;
+   optional;
+   warning;
+ };
+type HealthIssue = 
+ record {
+   category: HealthCategory;
+   errorMessage: text;
+   fileReference: opt text;
+   impactAssessment: text;
+   lineOrComponent: opt text;
+   severity: HealthSeverity;
+ };
+type HealthCategory = 
+ variant {
+   api;
+   integration;
+   route;
+   state;
+ };
+type HandshakeResult = 
+ record {
+   checkedAt: Timestamp;
+   httpStatus: nat;
+   httpsValid: bool;
+   reason: text;
+   responseTimeMs: nat;
+   sslValidated: bool;
+   success: bool;
+ };
+type GeoPoint = 
+ record {
+   latE7: int;
+   lngE7: int;
+ };
+type GeneratePostInput = 
+ record {
+   platform: SocialPlatform;
+   topic: text;
+ };
+type GapFundingTrigger = 
+ record {
+   autoCreatedCampaignId: opt nat;
+   claimReference: ClaimReference;
+   fundingGapKES: nat;
+   manualRequested: bool;
+   shaApprovedKES: nat;
+   totalCostKES: nat;
+   triggeredAt: Timestamp;
+ };
+type FeedbackSubmission = 
+ record {
+   adminNotes: opt text;
+   category: FeedbackCategory;
+   createdAt: int;
+   description: text;
+   dismissReason: opt text;
+   id: text;
+   impactedWorkflow: text;
+   pageUrl: text;
+   screenshotId: opt text;
+   status: FeedbackStatus;
+   submitterPhone: text;
+   submitterPrincipal: principal;
+   submitterRole: text;
+   updatedAt: int;
+ };
+type FeedbackStatus = 
+ variant {
+   approved;
+   dismissed;
+   pending;
+   reviewed;
+ };
+type FeedbackResult_4 = 
+ variant {
+   err: FeedbackError;
+   ok: DeveloperNote;
+ };
+type FeedbackResult_3 = 
+ variant {
+   err: FeedbackError;
+   ok: FeedbackDraft;
+ };
+type FeedbackResult_2 = 
+ variant {
+   err: FeedbackError;
+   ok;
+ };
+type FeedbackResult_1 = 
+ variant {
+   err: FeedbackError;
+   ok: vec FeedbackSubmission;
+ };
+type FeedbackResult = 
+ variant {
+   err: FeedbackError;
+   ok: FeedbackSubmission;
+ };
+type FeedbackError = 
+ variant {
+   invalidInput;
+   notAuthorized;
+   notFound;
+ };
+type FeedbackDraft = 
+ record {
+   compiledPrompt: text;
+   createdAt: int;
+   id: text;
+   ownerPrincipal: principal;
+   title: text;
+ };
+type FeedbackCategory = 
+ variant {
+   logicBug;
+   other;
+   shaClaimFailure;
+   speed;
+   uiUx;
+ };
+type FastTrackAdmissionResult = 
+ record {
+   encounterBundleJson: text;
+   encounterId: text;
+ };
+type FastTrackAdmissionInput = 
+ record {
+   hospitalId: HospitalId;
+   operator: OperatorContext;
+   patientId: PatientId;
+ };
+type FaqItem = 
+ record {
+   answer: BilingualText;
+   question: BilingualText;
+ };
+type FacilityRegistryResult = 
+ record {
+   facilityLevel: text;
+   facilityName: text;
+   fid: text;
+   kephLevel: text;
+   region: text;
+   verifiedAt: Timestamp;
+ };
+type FacilityRegistryLookup = 
+ record {
+   facilityLevel: text;
+   facilityName: text;
+   fid: text;
+   kephLevel: text;
+   region: text;
+   verifiedAt: Timestamp;
+ };
+type FacilityOnboardingSummary = 
+ record {
+   adapterMode: AdapterMode;
+   facilityLevel: text;
+   facilityName: text;
+   id: FacilityOnboardingId;
+   lastHandshakeAt: opt Timestamp;
+   mflCode: text;
+   status: ConnectionStatus;
+ };
+type FacilityOnboardingInput = 
+ record {
+   endpoints: IntegrationEndpointsInput;
+   mflCode: text;
+   registryLookup: opt FacilityRegistryLookup;
+ };
+type FacilityOnboardingId = nat;
+type FacilityOnboardingEditInput = record {
+                                     endpoints: IntegrationEndpointsInput;};
+type FacilityOnboarding = 
+ record {
+   createdAt: Timestamp;
+   endpoints: IntegrationEndpointsInput;
+   id: FacilityOnboardingId;
+   lastHandshake: opt HandshakeResult;
+   mflCode: text;
+   onboardedBy: OnboardedBy;
+   registryLookup: opt FacilityRegistryLookup;
+   status: ConnectionStatus;
+   updatedAt: Timestamp;
+ };
+type FacilityCounts = 
+ record {
+   hospitals: nat;
+   pharmacies: nat;
+ };
+type FacialLookupResult = 
+ variant {
+   match: FacialLookupMatch;
+   noMatch;
+ };
+type FacialLookupMatch = 
+ record {
+   confidence: nat;
+   healthFile: opt CriticalHealthFile;
+   patientId: PatientId;
+ };
+type FacialLookupInput = 
+ record {
+   capturedEmbedding: vec float64;
+   operator: OperatorContext;
+ };
+type EvacuationCode = text;
+type EvacuationBill = 
+ record {
+   ambulanceId: AmbulanceId;
+   amountPaidKES: nat;
+   createdAt: Timestamp;
+   dispatchId: nat;
+   distanceMeters: nat;
+   evacuationCode: EvacuationCode;
+   id: nat;
+   lineItems: vec BillLineItem;
+   patientId: PatientId;
+   paymentStatus: PaymentStatus;
+   totalKES: nat;
+   updatedAt: Timestamp;
+ };
+type EscalationRequest = 
+ record {
+   doctorId: opt DoctorId;
+   id: nat;
+   patientId: PatientId;
+   reason: text;
+   resolved: bool;
+   timestamp: Timestamp;
+   triageSessionId: TriageSessionId;
+ };
+type EscalateToDoctorInput = 
+ record {
+   episodeUuid: EpisodeUuid;
+   reason: text;
+   triageSessionId: TriageSessionId;
+ };
+type Error__1 = 
+ variant {
+   AmbiguousAttribute: record {
+                         field: text;
+                         sources: vec text;
+                       };
+   FrontendOriginMismatch: record {
+                             expected: vec text;
+                             got: text;
+                           };
+   FrontendOriginsNotConfigured;
+   MalformedCandid;
+   MissingField: text;
+   MixedSsoSources: record {
+                      otherKeys: vec text;
+                      ssoKeys: vec text;
+                    };
+   NoAttributes;
+   Stale: record {ageNs: nat;};
+   UnknownNonce;
+   UntrustedSsoSource: record {domain: text;};
+ };
+type Error = 
+ variant {
+   aiConfigError: record {message: text;};
+   alreadyExists;
+   conflict;
+   duplicateNationalId: record {message: text;};
+   duplicatePhone: record {message: text;};
+   fieldError: record {
+                 field: text;
+                 message: text;
+               };
+   forbidden;
+   internalError;
+   invalidInput;
+   notFound;
+   notImplemented;
+   paymentRequired;
+   unauthorized;
+   weakPassword: record {message: text;};
+ };
+type EpisodeUuid = text;
+type EpisodeTimelineEntry = 
+ record {
+   referenceId: nat;
+   stage: EpisodeStage;
+   summary: text;
+   timestamp: Timestamp;
+ };
+type EpisodeTimeline = 
+ record {
+   caseId: CaseId;
+   entries: vec EpisodeTimelineEntry;
+   episodeUuid: EpisodeUuid;
+   patientId: PatientId;
+ };
+type EpisodeStage = 
+ variant {
+   adherence;
+   consultation;
+   delivery;
+   dispense;
+   prescription;
+   triage;
+ };
+type EmployeeInput = 
+ record {
+   department: text;
+   email: text;
+   name: text;
+   role: HealthcareRole;
+   salaryKES: nat;
+ };
+type EmployeeId = nat;
+type Employee = 
+ record {
+   active: bool;
+   department: text;
+   email: text;
+   hiredAt: Timestamp;
+   id: EmployeeId;
+   name: text;
+   "principal": opt principal;
+   role: HealthcareRole;
+   salaryKES: nat;
+ };
+type EligibilityVerificationRequest = 
+ record {
+   forceRefresh: bool;
+   patientId: PatientId;
+   shaNumber: text;
+ };
+type EligibilityStatus = 
+ variant {
+   eligible;
+   expired;
+   notEligible;
+   pending;
+ };
+type EligibilityResult = 
+ record {
+   checkedAt: Timestamp;
+   coverLimitKES: nat;
+   memberNumber: text;
+   patientId: PatientId;
+   remainingLimitKES: nat;
+   scheme: ShaScheme;
+   status: EligibilityStatus;
+   validFrom: Timestamp;
+   validUntil: opt Timestamp;
+ };
+type EligibilityCacheSource = 
+ variant {
+   cache;
+   live;
+ };
+type EligibilityBadgeStatus = 
+ variant {
+   expired;
+   inactive;
+   pending;
+   verified;
+ };
+type EPrescription = 
+ record {
+   dose: text;
+   drug: text;
+   duration: text;
+   frequency: text;
+   route: text;
+   shaInterventionCode: opt text;
+ };
+type DuplicateIdentifier = 
+ variant {
+   email;
+   phone;
+ };
+type DuplicateField = 
+ variant {
+   nationalId;
+   phone;
+ };
+type DuplicateCheckResult = 
+ variant {
+   duplicate: record {
+                field: DuplicateField;
+                message: text;
+              };
+   ok;
+ };
+type DuplicateAccountInput = 
+ record {
+   identifier: DuplicateIdentifier;
+   space: AccountSpace;
+   value: text;
+ };
+type DoctorWorkspaceQueueItem = 
+ record {
+   hospitalId: opt HospitalId;
+   hospitalName: opt text;
+   kind: WorkspaceQueueKind;
+   patientId: PatientId;
+   patientName: text;
+   priority: nat;
+   referenceId: nat;
+   status: WorkspaceItemStatus;
+   summary: text;
+   timestamp: Timestamp;
+ };
+type DoctorWorkspaceQueue = 
+ record {
+   emergency: vec DoctorWorkspaceQueueItem;
+   inpatients: vec DoctorWorkspaceQueueItem;
+   labRadiologyReview: vec DoctorWorkspaceQueueItem;
+   telemedicine: vec DoctorWorkspaceQueueItem;
+ };
+type DoctorSHABilling = 
+ record {
+   billableToSHAKES: nat;
+   branchName: opt text;
+   casesTreated: nat;
+   doctorId: DoctorId;
+   doctorName: text;
+   shaCoveredKES: nat;
+   specialization: text;
+ };
+type DoctorReviewInput = 
+ record {
+   consultationId: text;
+   doctorId: DoctorId;
+   memberId: text;
+   rating: nat8;
+   reviewText: text;
+ };
+type DoctorReview = 
+ record {
+   consultationId: text;
+   createdAt: Timestamp;
+   doctorId: DoctorId;
+   id: text;
+   memberId: text;
+   rating: nat8;
+   reviewText: text;
+ };
+type DoctorRegistrationInput = 
+ record {
+   additionalHospitals: opt vec DoctorAttachmentInput;
+   branchName: opt text;
+   hospitalId: HospitalId;
+   name: text;
+   region: text;
+   registrationNumber: text;
+   shaPuid: opt text;
+   specialization: text;
+ };
+type DoctorRatingSummary = 
+ record {
+   averageRating: float64;
+   doctorId: DoctorId;
+   reviewCount: nat;
+ };
+type DoctorPanelRow = 
+ record {
+   casesHandled: nat;
+   doctor: Doctor;
+ };
+type DoctorId = nat;
+type DoctorHospitalAttachment = 
+ record {
+   attachedAt: Timestamp;
+   branchName: opt text;
+   doctorId: DoctorId;
+   hospitalId: HospitalId;
+   status: AttachmentStatus;
+ };
+type DoctorAvailability = 
+ record {
+   currentCallCount: nat;
+   doctorId: DoctorId;
+   isOnline: bool;
+ };
+type DoctorAttachmentInput = 
+ record {
+   branchName: opt text;
+   hospitalId: HospitalId;
+ };
+type Doctor = 
+ record {
+   availability: opt DoctorAvailability;
+   branchName: opt text;
+   createdAt: Timestamp;
+   hospitalId: HospitalId;
+   hospitalIds: vec HospitalId;
+   id: DoctorId;
+   name: text;
+   "principal": opt principal;
+   region: text;
+   registrationNumber: text;
+   shaPuid: opt text;
+   specialization: text;
+   verificationStatus: VerificationStatus;
+ };
+type DispatchTrigger = 
+ variant {
+   caseHandler;
+   doctor;
+   patient;
+ };
+type DispatchStatusEvent = 
+ record {
+   dispatchId: nat;
+   id: nat;
+   note: text;
+   status: DispatchStatus;
+   timestamp: Timestamp;
+ };
+type DispatchStatus = 
+ variant {
+   accepted;
+   arrived;
+   autoAssigned;
+   broadcasting;
+   canceled;
+   completed;
+   enRoute;
+   transporting;
+ };
+type DispatchRequest = 
+ record {
+   caseSeverity: CaseSeverity;
+   nearbyRadiusMeters: nat;
+   patientId: PatientId;
+   pickupLocation: GeoPoint;
+   specializedCare: text;
+   treatmentNeeds: text;
+   trigger: DispatchTrigger;
+   vitals: Vitals;
+ };
+type Disclaimer = 
+ record {
+   language: Language;
+   "text": text;
+ };
+type DiagnosisResult = 
+ record {
+   conversation: TriageConversation;
+   diagnosis: PreliminaryDiagnosis;
+ };
+type DiagnosisGenerationInput = 
+ record {
+   language: Language;
+   phonePrefix: opt text;
+   sessionId: TriageSessionId;
+   steps: vec TriageStep;
+ };
+type DiagnosisCondition = 
+ record {
+   conditionLabel: text;
+   confidenceRank: nat;
+   rationale: text;
+ };
+type DhiValidationSeverity = 
+ variant {
+   error;
+   warning;
+ };
+type DhiValidationResult = 
+ record {
+   issues: vec DhiValidationIssue;
+   valid: bool;
+ };
+type DhiValidationIssue = 
+ record {
+   field: text;
+   message: text;
+   severity: DhiValidationSeverity;
+ };
+type DhiTariffCalculation = 
+ record {
+   lines: vec DhiPrescriptionLine;
+   runningTotalKes: nat;
+ };
+type DhiSystemState = 
+ record {
+   connectivity: DhiConnectivityStatus;
+   fundCoverage: DhiFundCoverage;
+   patientContext: opt DhiPatientContext;
+ };
+type DhiRole = 
+ variant {
+   admin;
+   billingManager;
+   doctor;
+   pharmacist;
+ };
+type DhiPrescriptionLine = 
+ record {
+   dosage: text;
+   drugName: text;
+   duration: text;
+   facilityPrice: nat;
+   frequency: text;
+   requiresPreAuth: bool;
+   route: text;
+   shaCode: text;
+   shaMruPrice: nat;
+ };
+type DhiPreAuthRequest = 
+ record {
+   clinicalJustification: text;
+   clinicianId: text;
+   estimatedCostKes: nat;
+   patientId: PatientId;
+   procedureCode: text;
+ };
+type DhiPatientContext = 
+ record {
+   afyaYanguId: opt text;
+   age: opt nat;
+   capitatedFacilityName: opt text;
+   crId: opt text;
+   gender: opt text;
+   name: text;
+   nationalId: opt text;
+   shaRegistrationStatus: text;
+ };
+type DhiMedicationRequestLookup = 
+ record {
+   crId: opt text;
+   qrCode: opt text;
+ };
+type DhiIcd11SearchResult = 
+ record {
+   code: text;
+   description: text;
+ };
+type DhiFundCoverage = 
+ record {
+   eccifPreAuthorized: bool;
+   phcfActive: bool;
+   shifCovered: bool;
+ };
+type DhiFhirBundleSectionEntry = 
+ record {
+   json: text;
+   section: DhiFhirBundleSection;
+ };
+type DhiFhirBundleSection = 
+ variant {
+   claim;
+   coverage;
+   encounter;
+   medicationDispense;
+   medicationRequest;
+   patient;
+ };
+type DhiFhirBundlePreview = 
+ record {
+   fullBundleJson: text;
+   sections: vec DhiFhirBundleSectionEntry;
+ };
+type DhiEndpointStatus = 
+ record {
+   connected: bool;
+   latencyMs: nat;
+ };
+type DhiDispenseVerification = 
+ record {
+   lines: vec DhiDispenseLine;
+   netShaClaimAmount: nat;
+   outOfPocketCopay: nat;
+ };
+type DhiDispenseLine = 
+ record {
+   dispensedQty: nat;
+   itemDescription: text;
+   patientCopayKes: nat;
+   prescribedQty: nat;
+   shaCoverageKes: nat;
+   unitPriceKes: nat;
+ };
+type DhiDigitalReceipt = 
+ record {
+   authResult: DhiAuthResult;
+   dispenseVerification: DhiDispenseVerification;
+   generatedAt: Timestamp;
+   receiptId: text;
+ };
+type DhiDemoSeedStatus = 
+ record {
+   demoClaimCount: nat;
+   seeded: bool;
+   seededAt: Timestamp;
+ };
+type DhiConnectivityStatus = 
+ record {
+   dhaIsl: DhiEndpointStatus;
+   shaGateway: DhiEndpointStatus;
+ };
+type DhiClaimLedgerEntry = 
+ record {
+   adjudicationStatus: ClaimStatus;
+   claimId: ClaimReference;
+   claimValueKes: nat;
+   fundCategory: ShaScheme;
+   isDemo: bool;
+   submissionTimestamp: Timestamp;
+ };
+type DhiClaimLedger = record {entries: vec DhiClaimLedgerEntry;};
+type DhiCallbackResult = 
+ record {
+   claimRef: opt text;
+   error: opt text;
+   newStatus: opt ClaimStatus;
+   ok: bool;
+ };
+type DhiCallbackPayload = 
+ record {
+   bundleId: opt text;
+   claimId: text;
+   reason: opt text;
+   status: text;
+   timestamp: text;
+ };
+type DhiCallbackConfigView = 
+ record {
+   basicAuthUser: text;
+   hasBasicAuthPass: bool;
+   ipWhitelist: vec text;
+ };
+type DhiCallbackConfig = 
+ record {
+   basicAuthPass: text;
+   basicAuthUser: text;
+   ipWhitelist: vec text;
+ };
+type DhiAuthResult = 
+ record {
+   method: DhiAuthMethod;
+   receiptId: opt text;
+   timestamp: Timestamp;
+   verified: bool;
+ };
+type DhiAuthMethod = 
+ variant {
+   biometric;
+   guardian;
+   mpesaOtp;
+   payerOverride;
+ };
+type DhaSettingsView = 
+ record {
+   basicAuthAgent: text;
+   basicAuthPassword: text;
+   basicAuthUsername: text;
+   clientId: text;
+   clientSecret: text;
+   revealBasicAuthPassword: bool;
+   revealClientSecret: bool;
+   revealRsaPrivateKey: bool;
+   rsaPrivateKey: text;
+   rsaPublicKey: text;
+ };
+type DhaSettingsInput = 
+ record {
+   basicAuthAgent: text;
+   basicAuthPassword: text;
+   basicAuthUsername: text;
+   clientId: text;
+   clientSecret: text;
+   rsaPrivateKey: text;
+   rsaPublicKey: text;
+ };
+type DhaSettings = 
+ record {
+   basicAuthAgent: text;
+   basicAuthPassword: text;
+   basicAuthUsername: text;
+   clientId: text;
+   clientSecret: text;
+   rsaPrivateKey: text;
+   rsaPublicKey: text;
+ };
+type DhaNotificationRecord = 
+ record {
+   id: nat;
+   payload: text;
+   receivedAt: Timestamp;
+   verified: bool;
+ };
+type DhaConnectionTestResult = 
+ record {
+   message: text;
+   method: opt DhaAuthMethod;
+   success: bool;
+ };
+type DhaCallbackResult = 
+ record {
+   accepted: bool;
+   error: opt text;
+ };
+type DhaCallbackPayload = 
+ record {
+   body: text;
+   signature: text;
+   timestamp: Timestamp;
+ };
+type DhaAuthMethod = 
+ variant {
+   basicAuth;
+   tokenAuth;
+ };
+type DeveloperNote = 
+ record {
+   affectedView: text;
+   category: NoteCategory;
+   compiledPrompt: text;
+   createdAt: int;
+   description: text;
+   id: text;
+   ownerPrincipal: principal;
+   title: text;
+ };
+type DepositRequestStatus = 
+ variant {
+   fullyCovered;
+   partiallyPaid;
+   requested;
+ };
+type DepositRequestInput = 
+ record {
+   hospitalizationId: HospitalizationId;
+   lineItems: vec DepositLineItem;
+ };
+type DepositRequest = 
+ record {
+   hospitalizationId: HospitalizationId;
+   id: text;
+   lineItems: vec DepositLineItem;
+   requestedAt: Timestamp;
+   status: DepositRequestStatus;
+   totalEstimatedKES: nat;
+   updatedAt: Timestamp;
+ };
+type DepositLineItem = 
+ record {
+   category: text;
+   description: text;
+   estimatedCostKES: nat;
+ };
+type DependentUpdateInput = 
+ record {
+   birthDate: opt Timestamp;
+   gender: opt text;
+   name: opt text;
+   nationalId: opt text;
+   phone: opt text;
+   relationship: opt text;
+ };
+type DependentInput = 
+ record {
+   birthDate: opt Timestamp;
+   gender: text;
+   name: text;
+   nationalId: opt text;
+   phone: opt text;
+   relationship: text;
+ };
+type Dependent = 
+ record {
+   birthDate: opt Timestamp;
+   gender: text;
+   id: nat;
+   name: text;
+   nationalId: opt text;
+   phone: opt text;
+   relationship: text;
+ };
+type DeliveryStatus = 
+ variant {
+   assigned;
+   canceled;
+   delivered;
+   pending;
+   pickedUp;
+ };
+type DeliveryRequestInput = 
+ record {
+   addressNote: opt text;
+   destination: GeoPoint;
+   episodeUuid: text;
+   patientId: PatientId;
+   payoutKES: nat;
+   pharmacyId: PharmacyId;
+   prescriptionId: opt PrescriptionId;
+ };
+type DeliveryRequest = 
+ record {
+   addressNote: opt text;
+   assignedAt: opt Timestamp;
+   createdAt: Timestamp;
+   deliveredAt: opt Timestamp;
+   destination: GeoPoint;
+   episodeUuid: text;
+   id: DeliveryId;
+   otpHash: text;
+   patientId: PatientId;
+   payoutKES: nat;
+   pharmacyId: PharmacyId;
+   pickedUpAt: opt Timestamp;
+   prescriptionId: opt PrescriptionId;
+   riderId: opt RiderId;
+   status: DeliveryStatus;
+ };
+type DeliveryId = nat;
+type DeliveryHandover = 
+ record {
+   deliveryId: DeliveryId;
+   otpVerified: bool;
+   payoutReference: text;
+   riderId: RiderId;
+   verifiedAt: Timestamp;
+ };
+type DataVaultEnvironment = 
+ variant {
+   awsCapeTown;
+   localKenya;
+ };
+type DataVaultEngine = 
+ variant {
+   auroraPostgresql;
+   postgresql;
+ };
+type DataVaultConfigView = 
+ record {
+   apiEndpointUrl: text;
+   awsRegion: text;
+   backupRegion: opt AwsRegion;
+   clientApiKeyMasked: text;
+   dataResidency: opt DataResidencyRegime;
+   databaseHost: text;
+   dbName: text;
+   encryptionStandard: text;
+   engine: DataVaultEngine;
+   engineVersion: text;
+   environment: DataVaultEnvironment;
+   hasClientApiKey: bool;
+   sessionTokenExpiry: SessionTokenExpiry;
+   updatedAt: opt Timestamp;
+ };
+type DataSubjectAccessRequest = 
+ record {
+   fulfilledAt: opt Timestamp;
+   id: nat;
+   patientId: PatientId;
+   requestedAt: Timestamp;
+   status: DSARStatus;
+ };
+type DataResidencyRegime = 
+ variant {
+   odpc;
+   popia;
+ };
+type DataMappingTransformType = 
+ variant {
+   concat;
+   direct;
+   mapCode;
+ };
+type DataMappingSuite = 
+ record {
+   fhirMappings: vec DataMappingRule;
+   icd11Mappings: vec DataMappingRule;
+ };
+type DataMappingRule = 
+ record {
+   fhirPath: text;
+   shaField: text;
+   systemField: text;
+   transformType: DataMappingTransformType;
+ };
+type DarajaWebhookResponse = 
+ record {
+   resultCode: nat;
+   resultDesc: text;
+ };
+type DarajaValidationPayload = record {body: text;};
+type DarajaValidationEvent = 
+ record {
+   amount: nat;
+   billRefNumber: text;
+   id: text;
+   phone: text;
+   rawBody: text;
+   shortCode: text;
+   timestamp: Timestamp;
+ };
+type DarajaTransaction = 
+ record {
+   amount: nat;
+   checkoutRequestId: text;
+   id: text;
+   mpesaCheckoutRequestId: opt text;
+   phone: text;
+   resultCode: nat;
+   resultDesc: text;
+   timestamp: Timestamp;
+ };
+type DarajaRatibaPayload = record {body: text;};
+type DarajaRatibaEvent = 
+ record {
+   amount: nat;
+   eventType: RatibaEventType;
+   id: text;
+   phone: text;
+   rawBody: text;
+   resultCode: nat;
+   resultDesc: text;
+   standingOrderId: text;
+   timestamp: Timestamp;
+ };
+type DarajaEnvironment = 
+ variant {
+   production;
+   sandbox;
+ };
+type DarajaCredentialsView = 
+ record {
+   consumerKey: text;
+   consumerSecret: text;
+   environment: DarajaEnvironment;
+   passkey: text;
+   revealConsumerSecret: bool;
+   revealPasskey: bool;
+   shortcode: text;
+ };
+type DarajaCredentialsInput = 
+ record {
+   consumerKey: text;
+   consumerSecret: text;
+   environment: DarajaEnvironment;
+   passkey: text;
+   shortcode: text;
+ };
+type DarajaCredentials = 
+ record {
+   consumerKey: text;
+   consumerSecret: text;
+   environment: DarajaEnvironment;
+   passkey: text;
+   shortcode: text;
+ };
+type DarajaConfirmationPayload = record {body: text;};
+type DarajaCallbackPayload = record {body: text;};
+type DSARStatus = 
+ variant {
+   denied;
+   fulfilled;
+   pending;
+ };
+type DHAReadinessItem = 
+ record {
+   component: text;
+   lastChecked: Timestamp;
+   ready: bool;
+ };
+type CrowdfundingCampaign = 
+ record {
+   closedAt: opt Timestamp;
+   consent: bool;
+   createdAt: Timestamp;
+   description: text;
+   goalKES: nat;
+   hospitalizationId: HospitalizationId;
+   id: CampaignId;
+   isPublic: bool;
+   patientId: PatientId;
+   raisedKES: nat;
+   status: CampaignStatus;
+   stripePaymentLink: text;
+   title: text;
+ };
+type CriticalHealthFile = 
+ record {
+   allergies: vec text;
+   bloodType: opt text;
+   chronicConditions: vec text;
+   crIdOrShaNumber: text;
+   emergencyContacts: vec text;
+   fullName: text;
+   nextOfKin: opt text;
+   patientId: PatientId;
+   preAuthorizations: vec text;
+ };
+type CredentialKind = 
+ variant {
+   member;
+   provider;
+   staff;
+ };
+type CreatePrescriptionWithQrPinInput = 
+ record {
+   callId: CallId;
+   doctorId: DoctorId;
+   dosage: text;
+   episodeUuid: EpisodeUuid;
+   instructions: text;
+   medication: text;
+   patientId: PatientId;
+   shaInterventionCode: opt text;
+ };
+type ConversationView = 
+ record {
+   createdAt: Timestamp;
+   id: ConversationId;
+   lastMessageAt: Timestamp;
+   messages: vec ChatMessage;
+   userName: text;
+   userPrincipal: principal;
+ };
+type ConversationId = nat;
+type ContributionInput = 
+ record {
+   amountKES: nat;
+   campaignId: CampaignId;
+   message: opt text;
+ };
+type Contribution = 
+ record {
+   amountKES: nat;
+   campaignId: CampaignId;
+   contributor: opt principal;
+   id: nat;
+   message: opt text;
+   timestamp: Timestamp;
+ };
+type ConsentStatus = 
+ variant {
+   expired;
+   granted;
+   revoked;
+ };
+type ConsentRecord = 
+ record {
+   actorPrincipal: text;
+   consentVersion: text;
+   expiresAt: opt Timestamp;
+   grantedAt: Timestamp;
+   id: nat;
+   patientId: PatientId;
+   purpose: ConsentPurpose;
+   revokedAt: opt Timestamp;
+   status: ConsentStatus;
+ };
+type ConsentPurpose = 
+ variant {
+   claimsSubmission;
+   research;
+   sharedHealthRecord;
+ };
+type ConsentHistoryEntry = 
+ record {
+   actorPrincipal: text;
+   changedAt: Timestamp;
+   consentId: nat;
+   purpose: ConsentPurpose;
+   status: ConsentStatus;
+ };
+type ConnectorPreset = 
+ variant {
+   custom;
+   kehmis;
+   openmrs;
+   smartApplications;
+ };
+type ConnectionTestResult__1 = 
+ record {
+   message: text;
+   statusCode: nat;
+   success: bool;
+ };
+type ConnectionTestResult = 
+ record {
+   message: text;
+   status: variant {
+             connected;
+             endpointUnreachable;
+             invalidCredentials;
+           };
+   timestamp: Timestamp;
+ };
+type ConnectionStatus = 
+ variant {
+   connected;
+   disconnected;
+   unverified;
+ };
+type ConfigCheckResult = 
+ record {
+   configName: text;
+   detail: opt text;
+   present: bool;
+   shapeOk: bool;
+ };
+type ComplianceSummary = 
+ record {
+   auditEntriesLast30Days: nat;
+   consentCoveragePct: nat;
+   dhaReadiness: vec DHAReadinessItem;
+   encryptionAtRest: bool;
+   patientsWithConsent: nat;
+   totalPatients: nat;
+ };
+type ComplianceDocCategory = 
+ variant {
+   aiTriageGovernance;
+   apiLayerReference;
+   digitalHealthAct2023;
+   dpa2019;
+   shaPrivacy;
+ };
+type ComplianceDoc = 
+ record {
+   body: BilingualText;
+   category: ComplianceDocCategory;
+   createdAt: Timestamp;
+   faqItems: vec FaqItem;
+   id: nat;
+   slug: text;
+   summary: BilingualText;
+   title: BilingualText;
+   updatedAt: Timestamp;
+ };
+type ClientRegistryResult = 
+ record {
+   crNumber: text;
+   dateOfBirth: text;
+   fullName: text;
+   gender: opt text;
+   memberNumber: text;
+   nationalId: text;
+   upi: text;
+   verifiedAt: Timestamp;
+ };
+type ClaimType = 
+ variant {
+   institutional;
+   preauthorization;
+   professional;
+ };
+type ClaimSummary = 
+ record {
+   claimReference: ClaimReference;
+   claimType: ClaimType;
+   createdAt: Timestamp;
+   hospitalName: text;
+   id: nat;
+   patientName: text;
+   status: ClaimStatus;
+   submittedAt: opt Timestamp;
+   totalClaimedKES: nat;
+ };
+type ClaimSubmissionStatus = 
+ variant {
+   accepted;
+   draft;
+   previewed;
+   rejected;
+   submitted;
+ };
+type ClaimSubmissionResult = record {submission: ClaimSubmission;};
+type ClaimSubmission = 
+ record {
+   claimReference: opt text;
+   createdAt: Timestamp;
+   fhirBundleJson: opt text;
+   hieResponse: opt text;
+   id: nat;
+   soapNoteId: nat;
+   status: ClaimSubmissionStatus;
+   submittedAt: opt Timestamp;
+   updatedAt: Timestamp;
+ };
+type ClaimStatusHistoryEntry = 
+ record {
+   changedAt: Timestamp;
+   detail: opt text;
+   status: ClaimStatus;
+ };
+type ClaimStatus = 
+ variant {
+   acknowledged;
+   approved;
+   clinicalReview;
+   draft;
+   inReview;
+   paymentCompleted;
+   paymentDeclined;
+   queued;
+   rejected;
+   sentForPayment;
+   sentForPaymentProcessing;
+   sentForSurveillance;
+   submitted;
+ };
+type ClaimReference = text;
+type ClaimProcedure = 
+ record {
+   description: text;
+   quantity: nat;
+   shaInterventionCode: text;
+   tariffKES: nat;
+ };
+type ClaimFilter = 
+ record {
+   fromDate: opt Timestamp;
+   hospitalId: opt HospitalId;
+   patientId: opt PatientId;
+   status: opt ClaimStatus;
+   toDate: opt Timestamp;
+ };
+type ClaimDiagnosis = 
+ record {
+   description: text;
+   icd11Code: text;
+ };
+type ClaimBundlePreview = 
+ record {
+   fhirBundleJson: text;
+   submissionId: nat;
+ };
+type ChatMessage = 
+ record {
+   author: ChatAuthor;
+   authorName: text;
+   authorPrincipal: principal;
+   body: text;
+   category: ChatCategory;
+   conversationId: ConversationId;
+   id: MessageId;
+   readByCustomer: bool;
+   timestamp: Timestamp;
+ };
+type ChatCategory = 
+ variant {
+   billing;
+   dispatch;
+   general;
+   registration;
+ };
+type ChatAuthor = 
+ variant {
+   customer;
+   staff;
+ };
+type Cell = 
+ record {
+   name: text;
+   value: Value;
+ };
+type CaseStatusUpdate = 
+ record {
+   caseId: CaseId;
+   note: opt text;
+   status: CaseStatus;
+ };
+type CaseStatus = 
+ variant {
+   discharged;
+   escalated;
+   inProgress;
+   open;
+   transferred;
+ };
+type CaseSeverity = 
+ variant {
+   critical;
+   low;
+   moderate;
+   severe;
+ };
+type CaseId = nat;
+type CaseEventInput = 
+ record {
+   caseId: CaseId;
+   description: text;
+   eventType: text;
+ };
+type CaseEvent = 
+ record {
+   actorPrincipal: opt principal;
+   caseId: CaseId;
+   description: text;
+   eventType: text;
+   id: nat;
+   timestamp: Timestamp;
+ };
+type CaseCreateInput = 
+ record {
+   patientId: PatientId;
+   summary: text;
+   triageSessionId: opt TriageSessionId;
+ };
+type CaseAssignmentInput = 
+ record {
+   caseHandlerId: principal;
+   caseId: CaseId;
+ };
+type Case = 
+ record {
+   ambulanceId: opt AmbulanceId;
+   caseHandlerId: opt principal;
+   closedAt: opt Timestamp;
+   createdAt: Timestamp;
+   doctorId: opt DoctorId;
+   id: CaseId;
+   patientId: PatientId;
+   status: CaseStatus;
+   summary: text;
+   triageSessionId: opt TriageSessionId;
+   updatedAt: Timestamp;
+ };
+type CampaignStatus = 
+ variant {
+   closed;
+   expired;
+   funded;
+   open;
+ };
+type CampaignId = nat;
+type CampaignCreateInput = 
+ record {
+   description: text;
+   goalKES: nat;
+   hospitalizationId: HospitalizationId;
+   title: text;
+ };
+type CallModality = 
+ variant {
+   ivr;
+   video;
+   voice;
+ };
+type CallKindNote = record {entries: vec CallKindEntry;};
+type CallKindEntry = 
+ record {
+   funcName: text;
+   kind: CallKind;
+   rationale: text;
+ };
+type CallKind = 
+ variant {
+   queryKind;
+   updateKind;
+ };
+type CallId = nat;
+type CalendarEntryStatus = 
+ variant {
+   draft;
+   published;
+   scheduled;
+ };
+type CalendarEntryInput = 
+ record {
+   platform: SocialPlatform;
+   postId: nat;
+   scheduledDate: int;
+   status: SocialPostStatus;
+ };
+type CalendarEntry = 
+ record {
+   id: nat;
+   platform: SocialPlatform;
+   postId: nat;
+   scheduledDate: int;
+   status: SocialPostStatus;
+ };
+type CachedEligibility = 
+ record {
+   expiresAt: Timestamp;
+   result: EligibilityResult;
+   source: EligibilityCacheSource;
+   verifiedAt: Timestamp;
+ };
+type BulkDoctorRowResult = 
+ record {
+   doctorId: opt DoctorId;
+   error: opt text;
+   ok: bool;
+   rowIndex: nat;
+ };
+type BulkDoctorRow = 
+ record {
+   branchName: text;
+   name: text;
+   registrationNumber: text;
+   shaPuid: text;
+   specialization: text;
+ };
+type BulkDoctorRegistrationResult = 
+ record {
+   failedCount: nat;
+   registeredCount: nat;
+   results: vec BulkDoctorRowResult;
+ };
+type BulkDoctorRegistrationInput = 
+ record {
+   hospitalId: HospitalId;
+   rows: vec BulkDoctorRow;
+ };
+type BufferPushResult = 
+ record {
+   errorMessage: opt text;
+   id: nat;
+   postId: nat;
+   scheduledAt: opt int;
+   success: bool;
+   timestamp: Timestamp;
+ };
+type BufferCredentialsView = 
+ record {
+   accessToken: text;
+   revealAccessToken: bool;
+ };
+type BufferCredentialsInput = record {accessToken: text;};
+type BufferCredentials = record {accessToken: text;};
+type Budget = 
+ record {
+   allocatedKES: nat;
+   department: text;
+   id: nat;
+   period: text;
+   spentKES: nat;
+ };
+type BranchEntry = 
+ record {
+   id: opt nat;
+   isMainBranch: bool;
+   name: text;
+   sortOrder: nat;
+ };
+type BootstrapResult = 
+ variant {
+   alreadyAdmin;
+   granted;
+   nationalIdMismatch;
+   notMaster;
+ };
+type BiometricConfirmationResult = 
+ record {
+   confidence: nat;
+   verified: bool;
+ };
+type BiometricConfirmationInput = 
+ record {
+   capturedEmbedding: vec float64;
+   operator: OperatorContext;
+   patientId: PatientId;
+ };
+type BillingLineItemInput = 
+ record {
+   amountKES: nat;
+   description: text;
+   hospitalizationId: HospitalizationId;
+ };
+type BillingLineItem = 
+ record {
+   amountKES: nat;
+   description: text;
+   id: nat;
+   timestamp: Timestamp;
+ };
+type BillingFilter = 
+ record {
+   ambulanceId: opt AmbulanceId;
+   fromDate: opt Timestamp;
+   paymentStatus: opt PaymentStatus;
+   toDate: opt Timestamp;
+ };
+type BillLineKind = 
+ variant {
+   baseFare;
+   distance;
+   emergencySurcharge;
+   nightSurcharge;
+   waitingSurcharge;
+ };
+type BillLineItem = 
+ record {
+   amountKES: nat;
+   description: text;
+   kind: BillLineKind;
+ };
+type BilingualText = 
+ record {
+   en: text;
+   sw: text;
+ };
+type Benefit = 
+ record {
+   benefitType: text;
+   description: text;
+   employeeId: EmployeeId;
+   id: nat;
+   valueKES: nat;
+ };
+type BedAvailability = 
+ record {
+   availableBeds: nat;
+   hospitalId: HospitalId;
+   icuAvailable: nat;
+   lastUpdated: Timestamp;
+   totalBeds: nat;
+ };
+type AwsRegion = 
+ variant {
+   afSouth1;
+   euWest1;
+   usEast1;
+ };
+type AvailabilitySlotInput = 
+ record {
+   doctorId: DoctorId;
+   endTime: Timestamp;
+   startTime: Timestamp;
+ };
+type AvailabilitySlot = 
+ record {
+   doctorId: DoctorId;
+   endTime: Timestamp;
+   id: text;
+   startTime: Timestamp;
+   status: SlotStatus;
+ };
+type AuthResult_3 = 
+ variant {
+   err: AuthError;
+   ok: ResetToken;
+ };
+type AuthResult_2 = 
+ variant {
+   err: AuthError;
+   ok: SignInResult;
+ };
+type AuthResult_1 = 
+ variant {
+   err: AuthError;
+   ok;
+ };
+type AuthResult = 
+ variant {
+   err: AuthError;
+   ok: MemberSession;
+ };
+type AuthError = 
+ variant {
+   accountIncomplete;
+   invalidCredentials;
+   memberNotFound;
+   sessionExpired;
+   sessionNotFound;
+   sessionRevoked;
+   tokenExpired;
+   tokenInvalid;
+ };
+type AuditOutcome = 
+ variant {
+   denied;
+   failure;
+   success;
+ };
+type AuditLogEntry = 
+ record {
+   action: AuditAction;
+   actorPrincipal: text;
+   detail: opt text;
+   endpoint: opt text;
+   id: nat;
+   outcome: AuditOutcome;
+   patientId: opt PatientId;
+   purpose: opt ConsentPurpose;
+   requestPayloadHash: opt text;
+   responseStatus: opt nat;
+   timestamp: Timestamp;
+ };
+type AuditFilter = 
+ record {
+   action: opt AuditAction;
+   actorPrincipal: opt text;
+   fromDate: opt Timestamp;
+   patientId: opt PatientId;
+   toDate: opt Timestamp;
+ };
+type AuditAction = 
+ variant {
+   claimStatusPoll;
+   claimSubmission;
+   consentGrant;
+   consentRevoke;
+   credentialAccess;
+   dataSubjectAccess;
+   eligibilityCheck;
+   preauthSubmission;
+   registryLookup;
+ };
+type AttachmentStatus = 
+ variant {
+   pending;
+   rejected;
+   suspended;
+   verified;
+ };
+type AttachmentKey = 
+ record {
+   doctorId: DoctorId;
+   hospitalId: HospitalId;
+ };
+type ArticleId = nat;
+type ArticleCategory = 
+ variant {
+   hospitalEmergency;
+   patientGuide;
+   pharmacyDiagnostics;
+   shaFunding;
+   telemedicineTriage;
+ };
+type Article = 
+ record {
+   body: BilingualText;
+   category: ArticleCategory;
+   createdAt: Timestamp;
+   faqItems: vec FaqItem;
+   id: ArticleId;
+   relatedSlugs: vec text;
+   slug: text;
+   summary: BilingualText;
+   title: BilingualText;
+   updatedAt: Timestamp;
+ };
+type AppointmentStatus = 
+ variant {
+   cancelled;
+   confirmed;
+   requested;
+ };
+type AppointmentRequestInput = 
+ record {
+   patientId: PatientId;
+   reason: text;
+   slotId: text;
+ };
+type AppointmentRequest = 
+ record {
+   createdAt: Timestamp;
+   id: text;
+   patientId: PatientId;
+   reason: text;
+   slotId: text;
+   status: AppointmentStatus;
+ };
+type AmbulanceStatus = 
+ variant {
+   arrived;
+   available;
+   dispatched;
+   enRoute;
+   offline;
+   onScene;
+   transporting;
+ };
+type AmbulanceRegistrationInput = 
+ record {
+   attendantName: text;
+   driverName: text;
+   homeLocation: opt GeoPoint;
+   homeRegion: text;
+   registrationPlate: text;
+   unitId: text;
+ };
+type AmbulanceMatch = 
+ record {
+   ambulanceId: AmbulanceId;
+   distanceMeters: nat;
+   etaMinutes: nat;
+   unitId: text;
+ };
+type AmbulanceId = nat;
+type AmbulanceDispatchLive = 
+ record {
+   assignedAmbulanceId: opt AmbulanceId;
+   attendantName: text;
+   currentLocation: opt GeoPoint;
+   currentRouteIndex: nat;
+   destinationHospitalId: opt HospitalId;
+   dispatchId: nat;
+   driverName: text;
+   etaMinutes: opt nat;
+   lastUpdatedAt: opt Timestamp;
+   patientId: PatientId;
+   pickupLocation: GeoPoint;
+   registrationPlate: text;
+   routePoints: vec GeoPoint;
+   status: DispatchStatus;
+   trackingCode: text;
+   unitId: text;
+ };
+type AmbulanceDispatchAdminView = 
+ record {
+   dispatch: AmbulanceDispatch;
+   statusTimeline: vec DispatchStatusEvent;
+ };
+type AmbulanceDispatch = 
+ record {
+   acceptDeadline: Timestamp;
+   acceptedAt: opt Timestamp;
+   assignedAmbulanceId: opt AmbulanceId;
+   autoAssigned: bool;
+   broadcastedAt: Timestamp;
+   caseSeverity: CaseSeverity;
+   completedAt: opt Timestamp;
+   currentRouteIndex: nat;
+   destinationHospitalId: opt HospitalId;
+   etaMinutes: opt nat;
+   id: nat;
+   lastUpdatedAt: opt Timestamp;
+   nearbyRadiusMeters: nat;
+   patientId: PatientId;
+   pickupLocation: GeoPoint;
+   routePoints: vec GeoPoint;
+   specializedCare: text;
+   status: DispatchStatus;
+   trackingCode: text;
+   treatmentNeeds: text;
+   trigger: DispatchTrigger;
+   vitals: Vitals;
+ };
+type Ambulance = 
+ record {
+   attendantName: text;
+   createdAt: Timestamp;
+   currentLocation: opt GeoPoint;
+   driverName: text;
+   homeRegion: text;
+   id: AmbulanceId;
+   registrationPlate: text;
+   status: AmbulanceStatus;
+   unitId: text;
+ };
+type AllowanceStatus = 
+ variant {
+   active;
+   lapsed;
+   revoked;
+ };
+type AllowanceSchedule = 
+ variant {
+   monthly;
+   oneTime;
+   weekly;
+ };
+type AllowanceRecord = 
+ record {
+   amountKES: nat;
+   createdAt: Timestamp;
+   id: AllowanceId;
+   nextPullAt: opt Timestamp;
+   owner: principal;
+   revokedAt: opt Timestamp;
+   schedule: AllowanceSchedule;
+   spender: principal;
+   status: AllowanceStatus;
+ };
+type AllowanceId = nat;
+type AllocationRequest = 
+ record {
+   medication: text;
+   patientId: PatientId;
+   patientLocation: GeoPoint;
+   prescriptionId: PrescriptionId;
+ };
+type AllocateDoctorInput = 
+ record {
+   diagnosisSummary: opt text;
+   patientId: PatientId;
+   preferredSpecialization: opt text;
+   reason: text;
+   triageConditions: opt vec text;
+   triageSessionId: TriageSessionId;
+ };
+type AiProviderStatus = 
+ record {
+   isAiConfigured: bool;
+   isMock: bool;
+   maskedKey: text;
+   model: text;
+   provider: text;
+ };
+type AiProvider = 
+ variant {
+   anthropic;
+   google;
+   openai;
+ };
+type AiConfigStatus = 
+ record {
+   isSet: bool;
+   maskedKey: text;
+   model: text;
+   provider: AiProvider;
+ };
+type AesConfig = record {masterKeyRef: text;};
+type AdjudicationStatus = 
+ variant {
+   fullApproval;
+   partialApproval;
+   rejection;
+ };
+type AdjudicationBreakdown = 
+ record {
+   adjudicationStatus: AdjudicationStatus;
+   fundingGapKES: nat;
+   patientCopayKES: nat;
+   rejectionCodes: vec text;
+   rejectionReasons: vec text;
+   shaApprovedKES: nat;
+   totalBilledKES: nat;
+ };
+type AdherenceStatus = 
+ variant {
+   missed;
+   scheduled;
+   skipped;
+   taken;
+ };
+type AdherenceScheduleInput = 
+ record {
+   dosage: text;
+   duration: text;
+   episodeUuid: text;
+   frequency: text;
+   medicationName: text;
+   patientId: PatientId;
+   prescriptionId: opt PrescriptionId;
+ };
+type AdherenceScheduleId = nat;
+type AdherenceSchedule = 
+ record {
+   createdAt: Timestamp;
+   dosage: text;
+   doses: vec AdherenceDose;
+   duration: text;
+   episodeUuid: text;
+   frequency: text;
+   id: AdherenceScheduleId;
+   medicationName: text;
+   patientId: PatientId;
+   prescriptionId: opt PrescriptionId;
+   startedAt: Timestamp;
+   totalDoses: nat;
+ };
+type AdherenceDose = 
+ record {
+   confirmedAt: opt Timestamp;
+   doseNumber: nat;
+   scheduledAt: Timestamp;
+   status: AdherenceStatus;
+ };
+type AdapterMode = 
+ variant {
+   directFhir;
+   portalMode;
+   prebuiltConnector;
+ };
+type ActivePlan = 
+ record {
+   interval: variant {
+               monthly;
+               weekly;
+             };
+   priceKES: nat;
+ };
+type AccountSpace = 
+ variant {
+   all;
+   member;
+   provider;
+   staff;
+ };
+type AccessCheck = 
+ record {
+   expiresAt: opt Timestamp;
+   hasActiveSubscription: bool;
+   patientId: PatientId;
+ };
+type AcceptResult = 
+ variant {
+   assigned: AmbulanceDispatch;
+   expired;
+   invalidInput;
+   lost;
+   notFound;
+ };
+service : {
+  __accessControlState: () -> (reserved) query;
+  __aesConfig: () -> (AesConfig) query;
+  __aiConfig: () -> (reserved) query;
+  __ambulances: (ko: opt AmbulanceId, count: opt nat) ->
+   (vec record {
+          AmbulanceId;
+          Ambulance;
+        }) query;
+  __appointmentRequests: (ko: opt text, count: opt nat) ->
+   (vec record {
+          text;
+          AppointmentRequest;
+        }) query;
+  __attachments: (ko: opt AttachmentKey, count: opt nat) ->
+   (vec record {
+          AttachmentKey;
+          DoctorHospitalAttachment;
+        }) query;
+  __auditLog: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          AuditLogEntry;
+        }) query;
+  __auditNext: () -> (reserved) query;
+  __availabilitySlots: (ko: opt text, count: opt nat) ->
+   (vec record {
+          text;
+          AvailabilitySlot;
+        }) query;
+  __bedBoard: (ko: opt HospitalId, count: opt nat) ->
+   (vec record {
+          HospitalId;
+          BedAvailability;
+        }) query;
+  __benefits: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          Benefit;
+        }) query;
+  __bills: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          EvacuationBill;
+        }) query;
+  __billsByCode: (ko: opt EvacuationCode, count: opt nat) ->
+   (vec record {
+          EvacuationCode;
+          nat;
+        }) query;
+  __budgets: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          Budget;
+        }) query;
+  __bufferCredentials: () -> (reserved) query;
+  __bufferPushResults: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          BufferPushResult;
+        }) query;
+  __cachedEligibility: (ko: opt PatientId, count: opt nat) ->
+   (vec record {
+          PatientId;
+          CachedEligibility;
+        }) query;
+  __calendarEntries: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          CalendarEntry;
+        }) query;
+  __calls: (ko: opt CallId, count: opt nat) ->
+   (vec record {
+          CallId;
+          TelemedicineCall;
+        }) query;
+  __campaigns: (ko: opt CampaignId, count: opt nat) ->
+   (vec record {
+          CampaignId;
+          CrowdfundingCampaign;
+        }) query;
+  __caseEvents: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          CaseEvent;
+        }) query;
+  __cases: (ko: opt CaseId, count: opt nat) ->
+   (vec record {
+          CaseId;
+          Case;
+        }) query;
+  __chatConversations: () -> (reserved) query;
+  __chatConversationsByPrincipal: (ko: opt principal, count: opt nat) ->
+   (vec record {
+          principal;
+          ConversationId;
+        }) query;
+  __claimNext: () -> (reserved) query;
+  __claimSignatures: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          vec Signature;
+        }) query;
+  __claimSubmissions: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          ClaimSubmission;
+        }) query;
+  __claimsByReference: (ko: opt ClaimReference, count: opt nat) ->
+   (vec record {
+          ClaimReference;
+          nat;
+        }) query;
+  __complianceDocs: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          ComplianceDoc;
+        }) query;
+  __consentNext: () -> (reserved) query;
+  __consents: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          ConsentRecord;
+        }) query;
+  __contributions: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          Contribution;
+        }) query;
+  __darajaCredentials: () -> (reserved) query;
+  __darajaOAuthToken: () -> (reserved) query;
+  __darajaRatibaEvents: (ko: opt text, count: opt nat) ->
+   (vec record {
+          text;
+          DarajaRatibaEvent;
+        }) query;
+  __darajaTransactions: (ko: opt text, count: opt nat) ->
+   (vec record {
+          text;
+          DarajaTransaction;
+        }) query;
+  __darajaValidationEvents: (ko: opt text, count: opt nat) ->
+   (vec record {
+          text;
+          DarajaValidationEvent;
+        }) query;
+  __dataMappingSuite: () -> (reserved) query;
+  __dataVaultConfig: () -> (reserved) query;
+  __depositRequests: (ko: opt text, count: opt nat) ->
+   (vec record {
+          text;
+          DepositRequest;
+        }) query;
+  __developerNotes: (ko: opt text, count: opt nat) ->
+   (vec record {
+          text;
+          DeveloperNote;
+        }) query;
+  __dhaNotifications: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          DhaNotificationRecord;
+        }) query;
+  __dhaSettings: () -> (reserved) query;
+  __dhiCallbackConfig: () -> (reserved) query;
+  __dhiDemoSeed: () -> (reserved) query;
+  __dispatchStatusEvents: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          DispatchStatusEvent;
+        }) query;
+  __dispatches: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          AmbulanceDispatch;
+        }) query;
+  __doctorReviews: (ko: opt text, count: opt nat) ->
+   (vec record {
+          text;
+          DoctorReview;
+        }) query;
+  __doctors: (ko: opt DoctorId, count: opt nat) ->
+   (vec record {
+          DoctorId;
+          Doctor;
+        }) query;
+  __drLoveOnlineStatus: () -> (reserved) query;
+  __dsarNext: () -> (reserved) query;
+  __dsars: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          DataSubjectAccessRequest;
+        }) query;
+  __eligibilityCache: (ko: opt PatientId, count: opt nat) ->
+   (vec record {
+          PatientId;
+          EligibilityResult;
+        }) query;
+  __employees: (ko: opt EmployeeId, count: opt nat) ->
+   (vec record {
+          EmployeeId;
+          Employee;
+        }) query;
+  __escalations: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          EscalationRequest;
+        }) query;
+  __facilityOnboardings: (ko: opt FacilityOnboardingId, count: opt nat) ->
+   (vec record {
+          FacilityOnboardingId;
+          FacilityOnboarding;
+        }) query;
+  __featureDrafts: (ko: opt text, count: opt nat) ->
+   (vec record {
+          text;
+          FeedbackDraft;
+        }) query;
+  __feedbackSubmissions: (ko: opt text, count: opt nat) ->
+   (vec record {
+          text;
+          FeedbackSubmission;
+        }) query;
+  __hieCredentials: (ko: opt text, count: opt nat) ->
+   (vec record {
+          text;
+          HieCredentials;
+        }) query;
+  __hospitalizations: (ko: opt HospitalizationId, count: opt nat) ->
+   (vec record {
+          HospitalizationId;
+          Hospitalization;
+        }) query;
+  __hospitals: (ko: opt HospitalId, count: opt nat) ->
+   (vec record {
+          HospitalId;
+          Hospital;
+        }) query;
+  __icd11Codes: (ko: opt text, count: opt nat) ->
+   (vec record {
+          text;
+          Icd11Code;
+        }) query;
+  __interventionCodes: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          InterventionCode;
+        }) query;
+  __interventionNext: () -> (reserved) query;
+  __kraFilings: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          KRATaxFiling;
+        }) query;
+  __ledger: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          LedgerEntry;
+        }) query;
+  __marketingArticles: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          MarketingArticle;
+        }) query;
+  __marketingCampaigns: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          MarketingCampaign;
+        }) query;
+  __marketingPosts: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          SocialPost;
+        }) query;
+  __masterRoleSelections: (ko: opt principal, count: opt nat) ->
+   (vec record {
+          principal;
+          MasterRoleSelection;
+        }) query;
+  __memberCredentials: (ko: opt text, count: opt nat) ->
+   (vec record {
+          text;
+          MemberCredential;
+        }) query;
+  __nextAllocationId: () -> (reserved) query;
+  __nextAmbulanceId: () -> (reserved) query;
+  __nextAppointmentRequestId: () -> (reserved) query;
+  __nextAvailabilitySlotId: () -> (reserved) query;
+  __nextBenefitId: () -> (reserved) query;
+  __nextBillId: () -> (reserved) query;
+  __nextBudgetId: () -> (reserved) query;
+  __nextBufferPushId: () -> (reserved) query;
+  __nextCalendarEntryId: () -> (reserved) query;
+  __nextCallId: () -> (reserved) query;
+  __nextCampaignId: () -> (reserved) query;
+  __nextCaseEventId: () -> (reserved) query;
+  __nextCaseId: () -> (reserved) query;
+  __nextChatConversationId: () -> (reserved) query;
+  __nextClaimSubmissionId: () -> (reserved) query;
+  __nextComplianceDocId: () -> (reserved) query;
+  __nextContributionId: () -> (reserved) query;
+  __nextDepositRequestId: () -> (reserved) query;
+  __nextDhaNotificationId: () -> (reserved) query;
+  __nextDispatchId: () -> (reserved) query;
+  __nextDispatchStatusEventId: () -> (reserved) query;
+  __nextDispenseId: () -> (reserved) query;
+  __nextDoctorId: () -> (reserved) query;
+  __nextDoctorReviewId: () -> (reserved) query;
+  __nextEmployeeId: () -> (reserved) query;
+  __nextEscalationId: () -> (reserved) query;
+  __nextFacilityOnboardingId: () -> (reserved) query;
+  __nextHospitalId: () -> (reserved) query;
+  __nextHospitalizationId: () -> (reserved) query;
+  __nextKraFilingId: () -> (reserved) query;
+  __nextLedgerId: () -> (reserved) query;
+  __nextMarketingArticleId: () -> (reserved) query;
+  __nextMarketingCampaignId: () -> (reserved) query;
+  __nextMarketingPostId: () -> (reserved) query;
+  __nextNotificationId: () -> (reserved) query;
+  __nextPatientId: () -> (reserved) query;
+  __nextPayrollId: () -> (reserved) query;
+  __nextPharmacyId: () -> (reserved) query;
+  __nextPreAdmissionId: () -> (reserved) query;
+  __nextPreAuthId: () -> (reserved) query;
+  __nextPrescriptionId: () -> (reserved) query;
+  __nextReceiptId: () -> (reserved) query;
+  __nextRecoveryRequestId: () -> (reserved) query;
+  __nextReferralId: () -> (reserved) query;
+  __nextResetTokenSeed: () -> (reserved) query;
+  __nextReviewId: () -> (reserved) query;
+  __nextSalesClientId: () -> (reserved) query;
+  __nextSalesTargetId: () -> (reserved) query;
+  __nextSessionActivityEventId: () -> (reserved) query;
+  __nextSessionManagementId: () -> (reserved) query;
+  __nextSessionTokenSeed: () -> (reserved) query;
+  __nextSettlementAllowanceId: () -> (reserved) query;
+  __nextSettlementTransactionId: () -> (reserved) query;
+  __nextSoapNoteId: () -> (reserved) query;
+  __nextStaffRequestId: () -> (reserved) query;
+  __nextSubscriptionId: () -> (reserved) query;
+  __nextTriageSessionId: () -> (reserved) query;
+  __nextWeeklyCalendarEntryId: () -> (reserved) query;
+  __notificationLogs: (ko: opt text, count: opt nat) ->
+   (vec record {
+          text;
+          NotificationLog;
+        }) query;
+  __passwordResetTokens: (ko: opt text, count: opt nat) ->
+   (vec record {
+          text;
+          ResetToken;
+        }) query;
+  __patients: (ko: opt PatientId, count: opt nat) ->
+   (vec record {
+          PatientId;
+          Patient;
+        }) query;
+  __patientsByPrincipal: (ko: opt principal, count: opt nat) ->
+   (vec record {
+          principal;
+          PatientId;
+        }) query;
+  __payroll: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          PayrollRecord;
+        }) query;
+  __performanceReviews: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          PerformanceReview;
+        }) query;
+  __pharmacies: (ko: opt PharmacyId, count: opt nat) ->
+   (vec record {
+          PharmacyId;
+          Pharmacy;
+        }) query;
+  __pharmacyAllocations: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          PharmacyAllocation;
+        }) query;
+  __pharmacyDispenses: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          PharmacyDispense;
+        }) query;
+  __preAdmissions: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          PreAdmissionNotification;
+        }) query;
+  __preAuthRequests: (ko: opt text, count: opt nat) ->
+   (vec record {
+          text;
+          PreAuthRequest;
+        }) query;
+  __prescriptions: (ko: opt PrescriptionId, count: opt nat) ->
+   (vec record {
+          PrescriptionId;
+          Prescription;
+        }) query;
+  __rateCards: (ko: opt AmbulanceId, count: opt nat) ->
+   (vec record {
+          AmbulanceId;
+          RateCard;
+        }) query;
+  __receiptNotifications: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          ReceiptNotification;
+        }) query;
+  __referrals: (ko: opt text, count: opt nat) ->
+   (vec record {
+          text;
+          Referral;
+        }) query;
+  __retryConfig: () -> (RetryConfig) query;
+  __salesClients: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          SalesClient;
+        }) query;
+  __salesTargets: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          SalesTarget;
+        }) query;
+  __seoArticles: (ko: opt ArticleId, count: opt nat) ->
+   (vec record {
+          ArticleId;
+          Article;
+        }) query;
+  __seoRegions: (ko: opt text, count: opt nat) ->
+   (vec record {
+          text;
+          RegionalDirectory;
+        }) query;
+  __sessionActivityEvents: (ko: opt text, count: opt nat) ->
+   (vec record {
+          text;
+          SessionActivityEvent;
+        }) query;
+  __sessionManagementRecords: (ko: opt text, count: opt nat) ->
+   (vec record {
+          text;
+          SessionRecord;
+        }) query;
+  __sessionRecoveryRequests: (ko: opt text, count: opt nat) ->
+   (vec record {
+          text;
+          SessionRecoveryRequest;
+        }) query;
+  __sessions: (ko: opt text, count: opt nat) ->
+   (vec record {
+          text;
+          SessionRecord__1;
+        }) query;
+  __settlementAllowances: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          AllowanceRecord;
+        }) query;
+  __settlementAssetStatus: () -> (reserved) query;
+  __settlementPool: () -> (reserved) query;
+  __settlementTransactions: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          SettlementTransaction;
+        }) query;
+  __shaClaims: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          ShaClaim;
+        }) query;
+  __shaCodeIndex: (ko: opt text, count: opt nat) ->
+   (vec record {
+          text;
+          nat;
+        }) query;
+  __shaConfig: () -> (reserved) query;
+  __soapNotes: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          SoapNote;
+        }) query;
+  __staffApprovalAuditLog: (ko: opt nat, count: opt nat) ->
+   (vec record {
+          nat;
+          StaffApprovalAuditEntry;
+        }) query;
+  __staffApprovalAuditNextId: () -> (reserved) query;
+  __staffRegistrationRequests: (ko: opt StaffRequestId, count: opt nat) ->
+   (vec record {
+          StaffRequestId;
+          StaffRegistrationRequest;
+        }) query;
+  __standingOrders: (ko: opt text, count: opt nat) ->
+   (vec record {
+          text;
+          StandingOrder;
+        }) query;
+  __stripeConfig: () -> (reserved) query;
+  __subscriptions: (ko: opt SubscriptionId, count: opt nat) ->
+   (vec record {
+          SubscriptionId;
+          Subscription;
+        }) query;
+  __subscriptionsByPatient: (ko: opt PatientId, count: opt nat) ->
+   (vec record {
+          PatientId;
+          SubscriptionId;
+        }) query;
+  __triageSessions: (ko: opt TriageSessionId, count: opt nat) ->
+   (vec record {
+          TriageSessionId;
+          TriageSession;
+        }) query;
+  __tripReplays: (ko: opt text, count: opt nat) ->
+   (vec record {
+          text;
+          TripReplay;
+        }) query;
+  __weeklyCalendarEntries: (ko: opt text, count: opt nat) ->
+   (vec record {
+          text;
+          WeeklyCalendarEntry;
+        }) query;
+  _immutableObjectStorageBlobsAreLive: (hashes: vec blob) -> (vec bool) query;
+  _immutableObjectStorageBlobsToDelete: () -> (vec blob) query;
+  _immutableObjectStorageConfirmBlobDeletion: (blobs: vec blob) -> ();
+  _immutableObjectStorageCreateCertificate: (blobHash: text) ->
+   (_ImmutableObjectStorageCreateCertificateResult);
+  _immutableObjectStorageRefillCashier: (refillInformation:
+   opt _ImmutableObjectStorageRefillInformation) ->
+   (_ImmutableObjectStorageRefillResult);
+  _immutableObjectStorageUpdateGatewayPrincipals: () -> ();
+  _initialize_access_control: () -> ();
+  _internet_identity_sign_in_finish: () -> (Result__17_3);
+  _internet_identity_sign_in_start: () -> (blob);
+  acceptAmbulanceDispatch: (dispatchId: nat, ambulanceId: AmbulanceId) ->
+   (AcceptResult);
+  acknowledgeTriageDisclaimer: (sessionId: TriageSessionId) -> (Result__15);
+  addBenefit: (employeeId: EmployeeId, "type": text, description: text,
+   valueKES: nat) -> (Result__19_9);
+  addBillingLineItem: (input: BillingLineItemInput) -> (Result__7);
+  addCaseEvent: (input: CaseEventInput) -> (Result__12_1);
+  addDependent: (patientId: PatientId, input: DependentInput) -> (Result__9);
+  addInterventionCode: (input: InterventionCodeInput) -> (Result__20_4);
+  addLedgerEntry: (account: text, description: text, debitKES: nat,
+   creditKES: nat) -> (Result__19_8);
+  addPrescription: (callId: CallId, patientId: PatientId, doctorId: DoctorId,
+   medication: text, dosage: text, instructions: text) -> (Result__2_6);
+  addProcedure: (input: ProcedureInput) -> (Result__7);
+  admitPatient: (patientId: PatientId, hospitalId: HospitalId, caseId:
+   opt CaseId) -> (Result__7);
+  advanceAmbulanceDispatchStatus: (dispatchId: nat, nextStatus:
+   DispatchStatus) -> (Result__13_2);
+  allocateDoctor: (input: AllocateDoctorInput) -> (vec RankedCandidate);
+  allocatePrescription: (request: AllocationRequest) -> (Result_1);
+  approveStaffRegistration: (requestId: StaffRequestId) -> (Result__31);
+  askHelpAssistant: (message: text) -> (HelpResult);
+  assignCallerUserRole: (user: principal, role: UserRole) -> ();
+  assignCaseHandler: (input: CaseAssignmentInput) -> (Result__12);
+  assignEmployeeRole: (employeeId: EmployeeId, role: HealthcareRole) ->
+   (Result__19_3);
+  assignRider: (deliveryId: DeliveryId, riderId: RiderId) -> (Result__3_3);
+  attachDoctorToHospital: (doctorId: DoctorId, input:
+   DoctorAttachmentInput) -> (Result__8_3);
+  autoAssignAmbulanceDispatch: (dispatchId: nat) -> (Result__13_2);
+  billPharmacyDispense: (input: PharmacyBillingInput) ->
+   (PharmacyBillingResult);
+  biometricConfirmation: (input: BiometricConfirmationInput) ->
+   (BiometricConfirmationResult);
+  bootstrapMasterAdmin: (nationalId: text, masterPhone: text) ->
+   (BootstrapResult);
+  broadcastAmbulanceDispatch: (request: DispatchRequest, acceptWindowSeconds:
+   nat) -> (Result__13_2);
+  bufferHttpTransform: (input: TransformationInput) ->
+   (TransformationOutput) query;
+  buildTripReplay: (tripId: text, routePoints: vec RoutePoint) ->
+   (Result__8_3);
+  bulkRegisterDoctors: (input: BulkDoctorRegistrationInput) ->
+   (BulkDoctorRegistrationResult);
+  calculateDhiTariff: (lines: vec DhiPrescriptionLine) ->
+   (DhiTariffCalculation);
+  callKindNote: () -> (CallKindNote) query;
+  cancelAmbulanceDispatch: (dispatchId: nat) -> (Result__13_2);
+  cancelAppointment: (id: text) -> (Result__30);
+  cancelStandingOrder: (phone: text) -> (StandingOrderResult);
+  cancelSubscription: (subscriptionId: SubscriptionId) -> (Result__4);
+  checkAmbulanceDispatchTimeouts: () -> (nat);
+  checkDuplicateAccount: (input: DuplicateAccountInput) ->
+   (DuplicateCheckResult) query;
+  checkDuplicateNationalId: (nationalId: text) ->
+   (DuplicateCheckResult) query;
+  checkDuplicatePhone: (phone: text) -> (DuplicateCheckResult) query;
+  checkEligibility: (patientId: PatientId, scheme: ShaScheme) ->
+   (Result__1_4);
+  checkMemberRegistrationDuplicates: (phone: text, nationalId: text) ->
+   (DuplicateCheckResult) query;
+  checkProviderRegistrationDuplicates: (phone: opt text, nationalId:
+   opt text) -> (DuplicateCheckResult) query;
+  checkSubscriptionAccess: (patientId: PatientId) -> (AccessCheck) query;
+  clearAiConfig: () -> (Result__8_3);
+  clearBufferCredentials: () -> (Result__8_3);
+  clearDarajaCredentials: () -> (Result__8_3);
+  closeCrowdfundingCampaign: (campaignId: CampaignId) -> (Result__35);
+  completeAvailabilitySlot: (id: text) -> (Result__30_1);
+  completePatientProfile: (patientId: PatientId, input:
+   ProfileCompletionInput) -> (Result__9);
+  completeSessionRecovery: (token: text) -> (Result__8_3);
+  completeTriageSession: (sessionId: TriageSessionId) -> (Result__15);
+  completeVisit: (callId: CallId, notes: text, claimInput:
+   TelemedicineClaimInput) -> (Result__2_5);
+  confirmAdherenceDose: (scheduleId: AdherenceScheduleId, doseNumber: 
+   nat) -> (Result__27);
+  confirmAppointment: (id: text) -> (Result__30);
+  contributeToCampaign: (input: ContributionInput) -> (Result__35_1);
+  createArticle: (input: MarketingArticleInput) -> (Result__8_2);
+  createAvailabilitySlot: (input: AvailabilitySlotInput) -> (Result__30_1);
+  createCampaignFromDeficit: (hospitalizationId: HospitalizationId) ->
+   (Result__35);
+  createCase: (input: CaseCreateInput) -> (Result__12);
+  /// Create a Stripe Checkout Session for live card contributions.
+  /// Delegates to Stripe.createCheckoutSession with the admin-configured
+  /// stripeConfig, the calling principal (buyer), the line items, the
+  /// success/cancel URLs, and the stripeHttpTransform callback. Returns
+  /// the Stripe Checkout Session URL (Text). Traps if Stripe is not
+  /// configured — callers should gate on isStripeConfigured() first.
+  createCheckoutSession: (items: vec ShoppingItem, successUrl: text,
+   cancelUrl: text) -> (text);
+  createCrowdfundingCampaign: (input: CampaignCreateInput) -> (Result__35);
+  createDSAR: (patientId: PatientId) -> (Result__28_1);
+  createDeveloperNote: (title: text, category: NoteCategory, affectedView:
+   text, description: text, compiledPrompt: text) -> (FeedbackResult_4);
+  createEvacuationBill: (dispatchId: nat, ambulanceId: AmbulanceId,
+   patientId: PatientId, distanceMeters: nat) -> (Result__24_1);
+  createFacilityOnboarding: (input: FacilityOnboardingInput) -> (Result__10);
+  createFeatureDraft: (title: text, compiledPrompt: text) ->
+   (FeedbackResult_3);
+  createKRATaxFiling: (period: text, "type": text, amountKES: nat) ->
+   (Result__19_7);
+  createMarketingCampaign: (name: text, channel: text, budgetKES: nat,
+   targetKES: nat) -> (Result__19_6);
+  createPayroll: (employeeId: EmployeeId, grossKES: nat, deductionsKES: 
+   nat, period: text) -> (Result__19_5);
+  createPerformanceReview: (employeeId: EmployeeId, period: text, rating:
+   nat, comments: text) -> (Result__19_4);
+  createPreAuth: (input: PreAuthInput) -> (Result__29_1);
+  createPrescriptionWithQrPin: (input: CreatePrescriptionWithQrPinInput) ->
+   (Result__17_2);
+  createReferral: (input: ReferralInput) -> (Result__6);
+  createShaClaim: (input: ShaClaimInput) -> (Result__1_1);
+  createSoapNote: (input: SoapNoteInput) -> (Result__5);
+  createStandingOrder: (input: StandingOrderInput) -> (StandingOrderResult);
+  createSubscription: (input: SubscriptionCreateInput) -> (Result__4);
+  darajaCallback: (payload: DarajaCallbackPayload) -> (Result__8_8);
+  darajaConfirmationWebhook: (origin: text, payload:
+   DarajaConfirmationPayload) -> (DarajaWebhookResponse);
+  darajaHttpTransform: (input: TransformationInput) ->
+   (TransformationOutput) query;
+  darajaRatibaCallback: (origin: text, payload: DarajaRatibaPayload) ->
+   (DarajaWebhookResponse);
+  darajaValidationWebhook: (origin: text, payload:
+   DarajaValidationPayload) -> (DarajaWebhookResponse);
+  dataVaultHttpTransform: (input: TransformationInput) ->
+   (TransformationOutput) query;
+  declineAmbulanceDispatch: (dispatchId: nat, ambulanceId: AmbulanceId) ->
+   (Result__8_3);
+  deleteArticle: (id: nat) -> (Result__8_3);
+  deleteCalendarEntry: (id: nat) -> (Result__8_3);
+  deleteDeveloperNote: (noteId: text) -> (FeedbackResult_2);
+  deleteFeatureDraft: (draftId: text) -> (FeedbackResult_2);
+  deletePost: (id: nat) -> (Result__8_3);
+  deposit: (account: SettlementAccount, amount: nat, domainRef: opt text) ->
+   (Result__14);
+  detachDoctorFromHospital: (doctorId: DoctorId, hospitalId: HospitalId) ->
+   (Result__8_3);
+  dhaCallback: (payload: DhaCallbackPayload) -> (DhaCallbackResult);
+  dhaHttpTransform: (input: TransformationInput) ->
+   (TransformationOutput) query;
+  dhiCallback: (authUser: text, authPass: text, payload:
+   DhiCallbackPayload) -> (DhiCallbackResult);
+  dhiCallbackHttpTransform: (input: TransformationInput) ->
+   (TransformationOutput) query;
+  dischargePatient: (hospitalizationId: HospitalizationId) -> (Result__7);
+  doctorRatingSummary: (doctorId: DoctorId) -> (DoctorRatingSummary) query;
+  editFeedbackSpec: (nationalId: text, submissionId: text, description: 
+   text, adminNotes: opt text) -> (FeedbackResult);
+  emergencyAdmissionHttpTransform: (input: TransformationInput) ->
+   (TransformationOutput) query;
+  emergencyFacialLookup: (input: FacialLookupInput) -> (FacialLookupResult);
+  endTelemedicineCall: (callId: CallId, notes: text) -> (Result__2_2);
+  escalateEpisodeToDoctor: (input: EscalateToDoctorInput) -> (Result__17);
+  escalateToDoctor: (triageSessionId: TriageSessionId, patientId: PatientId,
+   doctorId: opt DoctorId, reason: text) -> (Result__2_3);
+  execute: (qJson: text) -> (Result__34) query;
+  facilityOnboardingHttpTransform: (input: TransformationInput) ->
+   (TransformationOutput) query;
+  fastTrackEmergencyAdmission: (input: FastTrackAdmissionInput) ->
+   (Result__33);
+  findNearbyAmbulances: (pickup: GeoPoint, maxResults: nat) ->
+   (vec AmbulanceMatch) query;
+  findNearbyHospitals: (location: GeoPoint, maxResults: nat) ->
+   (vec HospitalMatch) query;
+  findNearbyPharmacies: (location: GeoPoint, maxResults: nat, open24Hours:
+   opt bool, lateNight: opt bool) -> (vec PharmacyMatch) query;
+  fulfillDSAR: (id: nat) -> (Result__28_1);
+  fulfillPharmacyAllocation: (allocationId: nat) -> (Result_1);
+  generateClientApiKey: () -> (Result__23_1);
+  generateDhiReceipt: (verification: DhiDispenseVerification, authResult:
+   DhiAuthResult) -> (DhiDigitalReceipt);
+  generateDiagnosis: (input: DiagnosisGenerationInput) -> (Result__15_2);
+  generateSocialPost: (input: GeneratePostInput) -> (Result__8);
+  getActivePlan: () -> (ActivePlan) query;
+  getAdherenceSchedule: (episodeUuid: text) -> (opt AdherenceSchedule);
+  getAdjudicationBreakdown: (claimReference: ClaimReference) ->
+   (opt AdjudicationBreakdown) query;
+  getAdminArticle: (id: nat) -> (opt MarketingArticle) query;
+  getAiConfigStatus: () -> (AiConfigStatus) query;
+  getAiProviderStatus: () -> (AiProviderStatus) query;
+  getAllowanceStatus: (owner: principal) -> (vec AllowanceRecord);
+  getAmbulance: (ambulanceId: AmbulanceId) -> (opt Ambulance) query;
+  getAmbulanceDispatch: (dispatchId: nat) -> (opt AmbulanceDispatch) query;
+  getAmbulanceDispatchAdminView: (dispatchId: nat) ->
+   (opt AmbulanceDispatchAdminView) query;
+  getAmbulanceDispatchLive: (dispatchId: nat) ->
+   (opt AmbulanceDispatchLive) query;
+  getAmbulanceRateCard: (ambulanceId: AmbulanceId) -> (opt RateCard) query;
+  getArticleBySlug: (slug: text) -> (opt Article) query;
+  getBedAvailability: (hospitalId: HospitalId) -> (opt BedAvailability) query;
+  getBufferCredentials: (revealAccessToken: bool) ->
+   (BufferCredentialsView) query;
+  getCall: (callId: CallId) -> (opt TelemedicineCall) query;
+  getCallerUserRole: () -> (UserRole) query;
+  getCase: (caseId: CaseId) -> (opt Case) query;
+  getChatConversation: (conversationId: ConversationId) ->
+   (opt ConversationView);
+  getClaimSubmissionStatus: (submissionId: nat) ->
+   (opt ClaimSubmission) query;
+  getComplianceDocBySlug: (slug: text) -> (opt ComplianceDoc) query;
+  getComplianceSummary: () -> (ComplianceSummary) query;
+  getConsent: (patientId: PatientId, purpose: ConsentPurpose) ->
+   (opt ConsentRecord) query;
+  getConsentHistory: (patientId: PatientId) ->
+   (vec ConsentHistoryEntry) query;
+  getCrowdfundingCampaign: (campaignId: CampaignId) ->
+   (opt CrowdfundingCampaign) query;
+  getDarajaCredentials: (revealConsumerSecret: bool, revealPasskey: bool) ->
+   (DarajaCredentialsView) query;
+  getDataMappingSuite: () -> (DataMappingSuite) query;
+  getDataVaultConfig: () -> (DataVaultConfigView);
+  getDepositRequest: (id: text) -> (opt DepositRequest) query;
+  getDhaSettings: (revealClientSecret: bool, revealBasicAuthPassword: 
+   bool, revealRsaPrivateKey: bool) -> (DhaSettingsView) query;
+  getDhiCallbackConfigView: () -> (DhiCallbackConfigView) query;
+  getDhiClaimLedger: () -> (DhiClaimLedger);
+  getDhiDemoSeedStatus: () -> (DhiDemoSeedStatus);
+  getDhiSystemState: (role: DhiRole, patientId: opt PatientId) ->
+   (DhiSystemState);
+  getDiagnosis: (sessionId: TriageSessionId) ->
+   (opt PreliminaryDiagnosis) query;
+  getDoctor: (doctorId: DoctorId) -> (opt Doctor) query;
+  getDoctorAvailability: (doctorId: DoctorId) ->
+   (opt DoctorAvailability) query;
+  getDoctorCaseCount: (doctorId: DoctorId) -> (nat) query;
+  getDoctorPanel: () -> (vec DoctorPanelRow) query;
+  getDoctorReview: (id: text) -> (opt DoctorReview) query;
+  getDrLoveOnlineStatus: () -> (bool) query;
+  getEligibilityBadge: (patientId: PatientId) ->
+   (opt EligibilityBadgeStatus) query;
+  getEmployee: (employeeId: EmployeeId) -> (opt Employee) query;
+  getEpisodeTimeline: (episodeUuid: text) -> (Result__17_1);
+  getEvacuationBill: (billId: nat) -> (opt EvacuationBill) query;
+  getEvacuationBillByCode: (evacuationCode: EvacuationCode) ->
+   (opt EvacuationBill) query;
+  getFacilityCounts: () -> (FacilityCounts) query;
+  getFacilityOnboarding: (id: FacilityOnboardingId) ->
+   (opt FacilityOnboarding);
+  getHieCredentials: (environment: HieEnvironment) ->
+   (opt HieCredentials) query;
+  getHieCredentialsMasked: (environment: HieEnvironment) ->
+   (opt
+     record {
+       apiBaseUrl: text;
+       clientId: text;
+       environment: HieEnvironment;
+       hasToken: bool;
+       lastRefreshAt: opt Timestamp;
+       tokenExpiresAt: opt Timestamp;
+       tokenUrl: text;
+     }) query;
+  getHieHealthStatus: (environment: HieEnvironment) ->
+   (HieHealthStatus) query;
+  getHospital: (hospitalId: HospitalId) -> (opt Hospital) query;
+  getHospitalSHABilling: (hospitalId: HospitalId) ->
+   (opt HospitalSHABillingSummary) query;
+  getHospitalization: (hospitalizationId: HospitalizationId) ->
+   (opt Hospitalization) query;
+  getIncomingAmbulanceAlerts: (ambulanceId: AmbulanceId) ->
+   (vec IncomingAlert) query;
+  getInterventionCode: (shaCode: text) -> (opt InterventionCode) query;
+  getMasterActiveRole: () -> (opt MasterRole) query;
+  getMemberCredentialByPhone: (phone: text) -> (opt MemberCredential) query;
+  getMyChat: () -> (opt ConversationView);
+  getMyPatientProfile: () -> (opt Patient) query;
+  getMyStaffRegistration: (phone: opt text) -> (Result__31) query;
+  getMyUnreadChatCount: () -> (nat);
+  getPatient: (patientId: PatientId) -> (opt Patient) query;
+  getPatientPhoto: (patientId: PatientId) -> (opt PhotoMetadata) query;
+  getPharmacy: (pharmacyId: PharmacyId) -> (opt Pharmacy) query;
+  getPharmacyAllocation: (allocationId: nat) ->
+   (opt PharmacyAllocation) query;
+  getPost: (id: nat) -> (opt SocialPost) query;
+  getPreAuth: (id: text) -> (opt PreAuthRequest) query;
+  getPublishedArticleBySlug: (slug: text) -> (opt MarketingArticle) query;
+  getReferral: (id: text) -> (opt Referral) query;
+  getRiderQueue: () -> (vec DeliveryRequest);
+  getSettlementAssetStatus: () -> (SettlementAssetStatus);
+  getSettlementReadinessChecklist: () -> (SettlementReadinessChecklist);
+  getShaClaim: (claimId: nat) -> (opt ShaClaim) query;
+  getShaClaimByReference: (ref: ClaimReference) -> (opt ShaClaim) query;
+  getShaConfigView: (environment: ShaConfigEnvironment) ->
+   (opt ShaConfigView) query;
+  getSignatureStatus: (claimId: nat) -> (Result__18_4) query;
+  getSoapNote: (soapNoteId: nat) -> (opt SoapNote) query;
+  getStaffRegistrationStatus: (requestId: StaffRequestId) ->
+   (Result__31) query;
+  /// Query the status of a Stripe Checkout Session. Delegates to
+  /// Stripe.getSessionStatus with the admin-configured stripeConfig, the
+  /// session id, and the stripeHttpTransform callback. Returns the
+  /// StripeSessionStatus variant (#completed / #failed) from the Stripe
+  /// library. Traps if Stripe is not configured.
+  getStripeSessionStatus: (sessionId: text) -> (StripeSessionStatus);
+  getSubscription: (subscriptionId: SubscriptionId) ->
+   (opt Subscription) query;
+  getSubscriptionForPatient: (patientId: PatientId) ->
+   (opt Subscription) query;
+  getSubscriptionStatusForPatient: (patientId: PatientId) ->
+   (opt SubscriptionStatusView) query;
+  getSystemHealthRepairHistory: (limit: nat) -> (Result__18_3);
+  getTriageConversation: (sessionId: TriageSessionId) -> (Result__15_1) query;
+  getTriageDisclaimer: (language: Language) -> (Disclaimer) query;
+  getTriageSession: (sessionId: TriageSessionId) -> (opt TriageSession) query;
+  getTripReplay: (tripId: text) -> (opt TripReplay) query;
+  grantConsent: (patientId: PatientId, purpose: ConsentPurpose, expiresAt:
+   opt Timestamp) -> (Result__28);
+  helpHttpTransform: (input: TransformationInput) ->
+   (TransformationOutput) query;
+  hieHttpTransform: (input: TransformationInput) ->
+   (TransformationOutput) query;
+  importFacilities: (facilityType: text, payload: text) -> (ImportResult);
+  initiateStkPush: (input: StkPushInput) -> (Result__8_7);
+  isAiConfigured: () -> (bool) query;
+  isCallerAdmin: () -> (bool) query;
+  isMasterAccount: () -> (bool) query;
+  /// True when the admin has configured Stripe credentials (secretKey +
+  /// allowed countries) via setStripeConfiguration. When false, the
+  /// crowdfunding deficit flow falls back to a relative shareable route
+  /// instead of a live Stripe Checkout Session.
+  isStripeConfigured: () -> (bool) query;
+  linkMasterPrincipal: () -> (MasterRoleSelection);
+  listActiveSessions: () -> (Result__21_3);
+  listAdminArticles: () -> (vec MarketingArticle) query;
+  listAllConsents: () -> (vec ConsentRecord) query;
+  listAllEvacuationBills: (filter: BillingFilter) ->
+   (vec EvacuationBill) query;
+  listAllSettlementTransactions: (limit: nat) -> (vec SettlementTransaction);
+  listAmbulanceDispatches: () -> (vec AmbulanceDispatchAdminView) query;
+  listAmbulances: () -> (vec Ambulance) query;
+  listAmbulancesByRegion: (regionSlug: text) -> (vec Ambulance) query;
+  listApprovedStaffRegistrations: () -> (vec StaffRegistrationRequest) query;
+  listArticles: () -> (vec Article) query;
+  listAuditEntries: (filter: AuditFilter) -> (vec AuditLogEntry) query;
+  listAuditEntriesForPatient: (patientId: PatientId) ->
+   (vec AuditLogEntry) query;
+  listAvailabilitySlots: (doctorId: DoctorId, status: opt SlotStatus) ->
+   (vec AvailabilitySlot) query;
+  listBedAvailability: () -> (vec BedAvailability) query;
+  listCalendarEntries: () -> (vec CalendarEntry) query;
+  listCaseEvents: (caseId: CaseId) -> (vec CaseEvent) query;
+  listCases: () -> (vec Case) query;
+  listCasesForHandler: (handler: principal) -> (vec Case) query;
+  listCasesForPatient: (patientId: PatientId) -> (vec Case) query;
+  listChatInbox: () -> (vec InboxRow);
+  listComplianceDocs: () -> (vec ComplianceDoc) query;
+  listConsentsForPatient: (patientId: PatientId) -> (vec ConsentRecord) query;
+  listContributionsForCampaign: (campaignId: CampaignId) ->
+   (vec Contribution) query;
+  listDarajaTransactions: () -> (vec DarajaTransaction) query;
+  listDependents: (patientId: PatientId) -> (Result__9_1) query;
+  listDepositRequestsForHospitalization: (hospitalizationId:
+   HospitalizationId) -> (vec DepositRequest) query;
+  listDeveloperNotes: () -> (vec DeveloperNote);
+  listDhaNotifications: () -> (vec DhaNotificationRecord) query;
+  listDoctorAttachments: (doctorId: DoctorId) ->
+   (vec DoctorHospitalAttachment) query;
+  listDoctorReviews: (doctorId: DoctorId) -> (vec DoctorReview) query;
+  listDoctorWorkspaceQueue: (doctorId: DoctorId) -> (DoctorWorkspaceQueue);
+  listDoctors: () -> (vec Doctor) query;
+  listDoctorsForHospital: (hospitalId: HospitalId) ->
+   (vec HospitalDoctorRow) query;
+  listDoctorsForHospitalExtended: (hospitalId: HospitalId) ->
+   (vec Doctor) query;
+  listEmployees: () -> (vec Employee) query;
+  listEvacuationBillsByAmbulance: (ambulanceId: AmbulanceId) ->
+   (vec EvacuationBill) query;
+  listEvacuationBillsByPatient: (patientId: PatientId) ->
+   (vec EvacuationBill) query;
+  listFaqs: () -> (vec FaqItem) query;
+  listFaqsByCategory: (category: ArticleCategory) -> (vec FaqItem) query;
+  listFeatureDrafts: () -> (vec FeedbackDraft);
+  listFeedback: (nationalId: text) -> (FeedbackResult_1);
+  listHospitalizationsForHospital: (hospitalId: HospitalId) ->
+   (vec Hospitalization) query;
+  listHospitalizationsForPatient: (patientId: PatientId) ->
+   (vec Hospitalization) query;
+  listHospitals: () -> (vec Hospital) query;
+  listHospitalsByRegion: (regionSlug: text) -> (vec Hospital) query;
+  listIcd11Snapshot: (sinceVersion: nat) -> (Snapshot_2) query;
+  listInterventionCodes: () -> (vec InterventionCode) query;
+  listInterventionCodesSnapshot: (sinceVersion: nat) -> (Snapshot_1) query;
+  listKmhflFacilitiesSnapshot: (sinceVersion: nat) -> (Snapshot) query;
+  listMyFacilities: () -> (vec FacilityOnboardingSummary);
+  listMyFeedback: () -> (vec FeedbackSubmission);
+  listMyPaymentHistory: (phone: text) -> (vec DarajaTransaction) query;
+  listMyReceipts: (phone: text) -> (vec ReceiptNotification) query;
+  listPatients: () -> (vec Patient) query;
+  listPendingStaffRegistrations: () -> (vec StaffRegistrationRequest) query;
+  listPharmacies: () -> (vec Pharmacy) query;
+  listPharmacyDispenses: (pharmacyId: PharmacyId) ->
+   (vec PharmacyDispense) query;
+  listPosts: () -> (vec SocialPost) query;
+  listPreAuths: (patientId: opt PatientId, status: opt PreAuthStatus) ->
+   (vec PreAuthRequest) query;
+  listPrescriptionsForPatient: (patientId: PatientId) ->
+   (vec Prescription) query;
+  listPublicCampaigns: () -> (vec CrowdfundingCampaign) query;
+  listPublishedArticles: () -> (vec MarketingArticle) query;
+  listReferrals: (doctorId: opt DoctorId, status: opt ReferralStatus) ->
+   (vec Referral) query;
+  listRegions: () -> (vec RegionalDirectory) query;
+  listShaClaims: (filter: ClaimFilter) -> (vec ClaimSummary) query;
+  listShaClaimsForHospital: (hospitalId: HospitalId) ->
+   (vec ClaimSummary) query;
+  listShaClaimsForPatient: (patientId: PatientId) -> (vec ClaimSummary) query;
+  listStaffApprovalAuditLog: () -> (vec StaffApprovalAuditEntry) query;
+  listStandingOrders: () -> (vec StandingOrder) query;
+  listTriageSessionsForPatient: (patientId: PatientId) ->
+   (vec TriageSession) query;
+  listTripReplays: () -> (vec TripReplay) query;
+  logSessionEvent: (eventType: SessionEventType, deviceLabel: text) ->
+   (Result__21_2);
+  lookupClientRegistry: (environment: HieEnvironment, identifier: text) ->
+   (Result__20_3);
+  lookupDhiMedicationRequest: (lookup: DhiMedicationRequestLookup) ->
+   (Result__29_3);
+  lookupFacilityByMfl: (environment: HieEnvironment, mflCode: text) ->
+   (Result__10_2);
+  lookupFacilityRegistry: (environment: HieEnvironment, fid: text) ->
+   (Result__20_2);
+  lookupHealthWorkerRegistry: (environment: HieEnvironment, puid: text) ->
+   (Result__20_1);
+  markMyReceiptRead: (receiptId: nat, phone: text) ->
+   (opt ReceiptNotification);
+  marketingHttpTransform: (input: TransformationInput) ->
+   (TransformationOutput) query;
+  maskEndpoints: (endpoints: IntegrationEndpointsInput) ->
+   (IntegrationEndpointsView);
+  notifyAdmin: (maintenanceNoticeId: text) -> (Result__8_3);
+  notifyAmbulanceArrival: (tripId: text) -> (Result__8_3);
+  notifyClaimStatusChange: (claimId: text, oldStatus: text, newStatus: 
+   text, recipientPrincipal: principal) -> (Result__8_3);
+  notifyOpenAiKeyMissing: () -> (Result__8_3);
+  onboardEmployee: (input: EmployeeInput) -> (Result__19_3);
+  onboardSalesClient: (name: text, contact: text, region: text, onboardedBy:
+   EmployeeId) -> (Result__19_2);
+  patientSignup: (input: PatientSignupInput) -> (Result__9);
+  pauseStandingOrder: (phone: text) -> (StandingOrderResult);
+  payOut: (providerAccount: SettlementAccount, amount: nat, careEventRef:
+   text) -> (Result__14);
+  peekSession: (sessionToken: text) -> (AuthResult) query;
+  pollShaClaimStatus: (claimId: nat, environment: ShaConfigEnvironment) ->
+   (Result__1_1);
+  poolBalance: () -> (PoolReserveSummary);
+  previewClaimBundle: (soapNoteId: nat) -> (Result__5_2);
+  previewDhiFhirBundle: (claimId: ClaimReference) -> (Result__29_2);
+  previewHandshake: (endpoints: IntegrationEndpointsInput) ->
+   (HandshakeResult);
+  publishArticle: (id: nat) -> (Result__8_2);
+  pull: (account: SettlementAccount, amount: nat, allowanceRef: text,
+   domainRef: opt text) -> (Result__14);
+  pushToBuffer: (postId: nat) -> (Result__8_6);
+  queryStandingOrderStatus: (phone: text) -> (StandingOrderResult);
+  recognizeMaster: (phone: text) -> (MasterRecognition) query;
+  recordEvacuationPayment: (input: PaymentInput) -> (Result__24_1);
+  recordPreAuthDecision: (id: text, status: PreAuthStatus, decisionReason:
+   text) -> (Result__29_1);
+  recordSession: (tokenId: text, deviceLabel: text, ipAddress: text) ->
+   (Result__8_3);
+  recordSystemHealthRepair: (outcome: AuditOutcome, repairDescription:
+   text) -> (Result__8_3);
+  refreshToken: (environment: HieEnvironment) -> (Result__20);
+  registerAmbulance: (input: AmbulanceRegistrationInput) -> (Result__13_1);
+  registerDoctor: (input: DoctorRegistrationInput) -> (Result__2_1);
+  registerHospital: (name: text, region: text, gps: opt GeoPoint,
+   registrationNumber: text, branches: vec BranchEntry, shaFid: opt text) ->
+   (Result__7_1);
+  registerMember: (input: MemberRegistrationInput) -> (Result__31_2);
+  registerPharmacy: (input: PharmacyRegistrationInput) -> (Result);
+  registerProvider: (input: ProviderRegistrationInput) -> (Result__31_1);
+  registerRider: (input: RiderRegistrationInput) -> (Result__3_1);
+  registerStaff: (input: StaffRegistrationInput) -> (StaffRegistrationResult);
+  rejectStaffRegistration: (requestId: StaffRequestId) -> (Result__31);
+  removeDependent: (patientId: PatientId, dependentId: nat) -> (Result__9);
+  replyToChat: (conversationId: ConversationId, body: text, displayName:
+   text) -> (ConversationView);
+  requestAllowance: (owner: principal, spender: principal, amount: nat,
+   schedule: AllowanceSchedule) -> (Result__14_1);
+  requestAppointment: (input: AppointmentRequestInput) -> (Result__30);
+  requestDelivery: (input: DeliveryRequestInput) -> (Result__3_3);
+  requestDeliveryOtp: (deliveryId: DeliveryId) -> (Result__21_1);
+  requestDeposit: (input: DepositRequestInput) -> (Result__11);
+  requestDhiPreAuth: (request: DhiPreAuthRequest) -> (Result__29_1);
+  requestGapFundingManually: (claimId: nat) -> (Result__1_2);
+  requestPasswordReset: (phone: text) -> (AuthResult_3);
+  requestSessionRecovery: (principalOrEmail: text) -> (Result__21_1);
+  requestSmartRefill: (episodeUuid: text, patientId: PatientId,
+   prescriptionId: opt PrescriptionId, medicationName: text) ->
+   (RefillPromptResult);
+  resetPassword: (resetToken: text, newPassword: text) -> (AuthResult_1);
+  resubmitDhiClaim: (claimId: ClaimReference) -> (Result__29);
+  revokeAdminAuthority: (nationalId: text, targetPhone: text) ->
+   (RevokeAdminResult);
+  revokeConsent: (consentId: nat) -> (Result__28);
+  revokeSession: (tokenId: text) -> (Result__8_3);
+  routeTokenizedPayload: (payload: TokenizedTriagePayload) ->
+   (ConnectionTestResult__1);
+  runShaValidationMode: (environment: ShaConfigEnvironment, testMemberId:
+   text) -> (ValidationModeResult);
+  runSystemHealthCheck: () -> (Result__18_2);
+  saveCalendarEntry: (input: CalendarEntryInput) -> (Result__8_1);
+  savePost: (input: SocialPostInput) -> (Result__8);
+  scheduleAdherence: (input: AdherenceScheduleInput) -> (Result__27);
+  schema: () -> (text) query;
+  searchDhiIcd11: (searchQuery: text) -> (vec DhiIcd11SearchResult);
+  searchIcd11: (queryText: text) -> (Icd11SearchResult) query;
+  seedDhiDemoData: () -> (DhiDemoSeedStatus);
+  sendChatMessage: (category: ChatCategory, body: text, displayName: 
+   text) -> (ConversationView);
+  sendNotification: (channel: NotificationChannel, subject: text, body: 
+   text, relatedEntityType: text, relatedEntityId: text) -> (Result__8_3);
+  sendPreAdmissionNotification: (ambulanceId: AmbulanceId, patientId:
+   PatientId, hospitalId: HospitalId, vitals: Vitals, etaMinutes: opt nat,
+   treatmentNeeds: text, specializedCare: text) -> (Result__13_3);
+  setAiApiKey: (key: text) -> ();
+  setAiConfig: (request: SetAiConfigRequest) -> (Result__25);
+  setAmbulanceRateCard: (input: RateCardInput) -> (Result__24);
+  setBudget: (department: text, period: text, allocatedKES: nat) ->
+   (Result__19_1);
+  setBufferCredentials: (input: BufferCredentialsInput) -> (Result__8_5);
+  setDarajaCredentials: (input: DarajaCredentialsInput) -> (Result__8_4);
+  setDataMappingSuite: (input: DataMappingSuite) -> (DataMappingSuite);
+  setDataVaultConfig: (request: SetDataVaultConfigRequest) -> (Result__23);
+  setDhaSettings: (input: DhaSettingsInput) -> (Result__22);
+  setDhiCallbackConfig: (input: DhiCallbackConfig) -> (DhiCallbackConfig);
+  setDoctorAvailability: (doctorId: DoctorId, isOnline: bool,
+   currentCallCount: nat) -> (Result__2_1);
+  setDrLoveOnlineStatus: (online: bool) -> (Result__8_3);
+  setHieCredentials: (environment: HieEnvironment, clientId: text,
+   clientSecret: text, tokenUrl: text, apiBaseUrl: text) -> (Result__20);
+  setRiderAvailability: (isAvailable: bool) -> (Result__3_1);
+  setSalesTarget: (employeeId: EmployeeId, period: text, quotaKES: nat) ->
+   (Result__19);
+  setShaConfig: (input: ShaConfigRecord) -> (ShaConfigRecord);
+  /// Admin-only: store the Stripe configuration (secretKey +
+  /// allowedCountries) used to generate live card-contribution Checkout
+  /// Sessions for deficit campaigns. Replaces the entire config record.
+  /// Persists across canister upgrades via the stable record. No
+  /// credentials are hardcoded — all values are loaded at runtime
+  /// through this endpoint.
+  setStripeConfiguration: (config: StripeConfiguration) -> (Result__8_3);
+  settlementBalance: (account: SettlementAccount) -> (nat);
+  settlementTransactionHistory: (account: SettlementAccount) ->
+   (vec SettlementTransaction);
+  shaClaimsHttpTransform: (input: TransformationInput) ->
+   (TransformationOutput) query;
+  signClaim: (claimId: nat, signerName: text, signerRole: SignatureRole) ->
+   (Result__18);
+  signInWithPassword: (phone: text, password: text, nationalId: text) ->
+   (AuthResult_2);
+  signOut: (phone: text) -> (AuthResult_1);
+  signSoapNote: (soapNoteId: nat, signerName: text, signerRole:
+   SignatureRole) -> (Result__5);
+  startEpisode: (input: StartEpisodeInput) -> (Result__17);
+  startTelemedicineCall: (patientId: PatientId, doctorId: DoctorId,
+   triageSessionId: opt TriageSessionId, modality: CallModality) ->
+   (Result__2_2);
+  startTriageSession: (input: TriageStartInput) -> (Result__15);
+  storePatientPhoto: (patientId: PatientId, input: StorePhotoInput) ->
+   (Result__9);
+  stripeHttpTransform: (input: TransformationInput) ->
+   (TransformationOutput) query;
+  submitClaimBundle: (submissionId: nat) -> (Result__5_1);
+  submitDoctorReview: (input: DoctorReviewInput) -> (Result__16);
+  submitFeedback: (submitterPhone: text, submitterRole: text, category:
+   FeedbackCategory, description: text, impactedWorkflow: text, pageUrl:
+   text, screenshotId: opt text) -> (FeedbackResult);
+  submitPreauth: (input: PreauthInput, environment: ShaConfigEnvironment) ->
+   (Result__1_1);
+  submitShaClaim: (claimId: nat, environment: ShaConfigEnvironment) ->
+   (Result__1_1);
+  submitTelemedicineClaim: (input: TelemedicineClaimInput, environment:
+   ShaConfigEnvironment) -> (Result__1_3);
+  submitTriageStep: (input: TriageStepInput) -> (Result__15);
+  switchMasterRole: (role: MasterRole) -> (MasterRoleSelection);
+  testApiGatewayConnection: () -> (ConnectionTestResult__1);
+  testConnection: (id: FacilityOnboardingId) -> (Result__10_1);
+  testDarajaConnection: () -> (Result__8_3);
+  testDhaConnection: () -> (DhaConnectionTestResult);
+  testShaConnection: (environment: ShaConfigEnvironment) ->
+   (ConnectionTestResult);
+  topUp: (hospitalAccount: SettlementAccount, amount: nat, memberRef: 
+   text, ruleRef: text) -> (Result__14);
+  transform: (input: TransformationInput) -> (TransformationOutput) query;
+  triageHttpTransform: (input: TransformationInput) ->
+   (TransformationOutput) query;
+  triggerGapFunding: (claimId: nat, breakdown: AdjudicationBreakdown) ->
+   (Result__1_2);
+  triggerPostCareCheckIn: (episodeUuid: text, patientId: PatientId,
+   prescriptionId: opt PrescriptionId) -> (PostCareCheckInResult);
+  unpublishArticle: (id: nat) -> (Result__8_2);
+  updateAmbulanceDispatchLocation: (dispatchId: nat, newLocation:
+   GeoPoint) -> (Result__13_2);
+  updateAmbulanceLocation: (ambulanceId: AmbulanceId, location: GeoPoint) ->
+   (Result__13_1);
+  updateArticle: (id: nat, input: MarketingArticleInput) -> (Result__8_2);
+  updateBedAvailability: (hospitalId: HospitalId, totalBeds: nat,
+   availableBeds: nat, icuAvailable: nat) -> (Result__13);
+  updateCalendarEntry: (id: nat, input: CalendarEntryInput) -> (Result__8_1);
+  updateCallVitals: (callId: CallId, vitals: Vitals) -> (Result__2_2);
+  updateCaseStatus: (input: CaseStatusUpdate) -> (Result__12);
+  updateDependent: (patientId: PatientId, dependentId: nat, input:
+   DependentUpdateInput) -> (Result__9);
+  updateDepositStatus: (id: text, newStatus: DepositRequestStatus) ->
+   (Result__11);
+  updateFacilityEndpoints: (id: FacilityOnboardingId, input:
+   FacilityOnboardingEditInput) -> (Result__10);
+  updateFeedbackStatus: (nationalId: text, submissionId: text, newStatus:
+   FeedbackStatus, adminNotes: opt text, dismissReason: opt text) ->
+   (FeedbackResult);
+  updatePatientProfile: (patientId: PatientId, input: PatientUpdateInput) ->
+   (Result__9);
+  updatePost: (id: nat, input: SocialPostInput) -> (Result__8);
+  updatePrivateInsuranceCover: (hospitalizationId: HospitalizationId,
+   approvedAmountKES: nat) -> (Result__7);
+  updateReferralStatus: (id: text, status: ReferralStatus) -> (Result__6);
+  updateShaClaimStatus: (claimId: nat, newStatus: ClaimStatus, detail:
+   opt text) -> (Result__1_1);
+  updateSoapNote: (soapNoteId: nat, input: SoapNoteUpdateInput) ->
+   (Result__5);
+  updateSubscriptionStatus: (input: SubscriptionStatusUpdate) -> (Result__4);
+  validateDhiFhirBundle: (claimId: ClaimReference) -> (DhiValidationResult);
+  validateIcd11Code: (code: text) -> (bool) query;
+  validateQuerySslMode: (connectionString: text) ->
+   (SslValidationResult) query;
+  validateSession: (sessionToken: text) -> (AuthResult);
+  verifyDeliveryOtp: (deliveryId: DeliveryId, suppliedOtp: text) ->
+   (Result__3);
+  verifyDhiDispense: (method: DhiAuthMethod, verification:
+   DhiDispenseVerification) -> (DhiAuthResult);
+  verifyDoctor: (doctorId: DoctorId) -> (Result__2_1);
+  verifyDoctorAttachment: (doctorId: DoctorId, hospitalId: HospitalId) ->
+   (Result__2);
+  verifyEligibility: (request: EligibilityVerificationRequest, environment:
+   ShaConfigEnvironment) -> (Result__1);
+  verifyPharmacy: (pharmacyId: PharmacyId) -> (Result);
+}

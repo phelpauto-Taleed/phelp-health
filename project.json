@@ -1,0 +1,20 @@
+{
+  "overview": "Phelp Health Super Admin Panel with an automated System Health Check and Self-Healing Agent that audits the platform, diagnoses runtime and structural bugs, and dispatches real repair patches.",
+  "features": [
+    "System Health Check dashboard at /admin/system-health",
+    "Real diagnostic engine auditing routes, canister methods, config, and integrations",
+    "Health score meter with categorized issue log and severity badges",
+    "Self-healing auto-repair agent with 5-step progress modal",
+    "Repair audit ledger with code-diff review and rollback",
+    "EN/SW bilingual support with Clinical Crimson theme"
+  ],
+  "category": "productivity",
+  "tags": [
+    "healthcare",
+    "admin",
+    "diagnostics",
+    "self-healing",
+    "kenya"
+  ],
+  "last_updated": "2026-08-07T13:17:40.649Z"
+}

@@ -1,0 +1,15 @@
+export {
+  useAuth,
+  useAuthStore,
+  useAuthenticatedBackend,
+  resolveActor,
+  interfaceFromRole,
+  signInWithPhone,
+  registerAndSignIn,
+  requestPasswordReset,
+  resetPassword,
+  type AppRole,
+  type AuthUser,
+  type InterfaceType,
+  type RegistrationRole,
+} from "@/stores/auth-store";
